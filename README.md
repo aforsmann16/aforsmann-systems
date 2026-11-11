@@ -1,4 +1,4 @@
-# [your name]: Systems Analysis and Design project
+# Alexa: Systems Analysis and Design project
 
 ## Context
 
