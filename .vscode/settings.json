@@ -1,0 +1,9 @@
+{
+  // Where VS Code's code checker (Pylance) should look for installed packages.
+  // Each Streamlit lab app has its own .venv folder.
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/labs/lab-01/forecast/.venv/lib/python3.9/site-packages",
+    "${workspaceFolder}/labs/lab-01/todo/.venv/lib/python3.9/site-packages"
+  ],
+  "python.defaultInterpreterPath": "${workspaceFolder}/labs/lab-01/forecast/.venv/bin/python"
+}
