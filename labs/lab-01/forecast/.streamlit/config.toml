@@ -1,0 +1,7 @@
+[server]
+# Start right away without asking for an email in the terminal.
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false
