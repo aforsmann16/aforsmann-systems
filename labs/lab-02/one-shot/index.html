@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem Tracker</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #5d6677;
+    --border: #d9dde5;
+    --accent: #2f5bd3;
+    --accent-text: #ffffff;
+    --danger: #c0392b;
+    --open-bg: #e3ecff;   --open-fg: #2148a8;
+    --prog-bg: #fff1d6;   --prog-fg: #8a5a00;
+    --done-bg: #dcf3e3;   --done-fg: #1d6b3a;
+    --sev-low: #6b7a90;   --sev-med: #b7791f;   --sev-high: #c0392b;
+    --error-bg: #fdecea;  --error-fg: #8e2318;
+    --ok-bg: #e6f6ec;     --ok-fg: #1d6b3a;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b;
+      --surface: #1b2029;
+      --text: #e7eaf0;
+      --muted: #9aa3b4;
+      --border: #2e3542;
+      --accent: #6d8ff0;
+      --accent-text: #0d1220;
+      --danger: #ef6b5b;
+      --open-bg: #1f2c4d;   --open-fg: #a9c0ff;
+      --prog-bg: #3d3018;   --prog-fg: #f3c86b;
+      --done-bg: #183626;   --done-fg: #8fdcaa;
+      --sev-low: #9aa3b4;   --sev-med: #f0b54a;   --sev-high: #ef6b5b;
+      --error-bg: #3d1d1a;  --error-fg: #ffb4a8;
+      --ok-bg: #183626;     --ok-fg: #8fdcaa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 1.75rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .subtitle { margin: 0 0 20px; color: var(--muted); }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 4px; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type="text"], input[type="search"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .field { margin-bottom: 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  .controls { display: grid; gap: 12px; grid-template-columns: 2fr 1fr 1fr 1fr; align-items: end; }
+  @media (max-width: 640px) {
+    .grid, .controls { grid-template-columns: 1fr; }
+  }
+  button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--danger); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spacer { flex: 1; }
+
+  .message { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+  .message.error { background: var(--error-bg); color: var(--error-fg); }
+  .message.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .hidden { display: none !important; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+  .stat .num { font-size: 1.4rem; font-weight: 700; display: block; }
+  .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+  @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  .count { color: var(--muted); font-size: 0.9rem; margin: 0 0 10px; }
+  ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sev-low);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card.sev-medium { border-left-color: var(--sev-med); }
+  .card.sev-high { border-left-color: var(--sev-high); }
+  .card.status-solved .card-title { text-decoration: line-through; color: var(--muted); }
+  .card-title { font-size: 1.05rem; font-weight: 650; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .card-desc { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.85rem; color: var(--muted); align-items: center; margin-bottom: 10px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+  .pill.open { background: var(--open-bg); color: var(--open-fg); }
+  .pill.in-progress { background: var(--prog-bg); color: var(--prog-fg); }
+  .pill.solved { background: var(--done-bg); color: var(--done-fg); }
+  .tag { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 0.8rem; }
+  .card-actions select { width: auto; padding: 4px 8px; }
+  .card-actions button { padding: 4px 10px; font-size: 0.9rem; }
+  .empty { text-align: center; color: var(--muted); padding: 24px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Problem Tracker</h1>
+  <p class="subtitle">Log recurring problems, track their status, and spot patterns.</p>
+
+  <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+  <section id="recovery" class="panel hidden" aria-labelledby="recovery-heading">
+    <h2 id="recovery-heading">Saved data couldn't be loaded</h2>
+    <p>Your saved problems are unreadable, so saving is turned off to protect them. Nothing has been changed. You can download the raw saved data, then start fresh.</p>
+    <div class="row">
+      <button type="button" id="download-raw">Download raw data</button>
+      <button type="button" id="reset-storage" class="danger">Back up and start fresh</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="form-heading">
+    <h2 id="form-heading">Add a problem</h2>
+    <form id="problem-form" novalidate>
+      <input type="hidden" id="edit-id">
+      <div class="field">
+        <label for="title">Title <span aria-hidden="true">*</span></label>
+        <input type="text" id="title" maxlength="120" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" maxlength="2000"></textarea>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="frequency">How often</label>
+          <select id="frequency">
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="rarely">Rarely</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="severity">Severity</label>
+          <select id="severity">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="open" selected>Open</option>
+            <option value="in-progress">In progress</option>
+            <option value="solved">Solved</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tags">Tags <span style="font-weight:400;color:var(--muted)">(comma-separated)</span></label>
+        <input type="text" id="tags" autocomplete="off" placeholder="e.g. wifi, printer">
+      </div>
+      <div class="row">
+        <button type="submit" class="primary" id="submit-btn">Add problem</button>
+        <button type="button" id="cancel-edit" class="hidden">Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="stats" aria-label="Summary">
+    <div class="stat"><span class="num" id="stat-total">0</span><span class="lbl">Total</span></div>
+    <div class="stat"><span class="num" id="stat-open">0</span><span class="lbl">Open</span></div>
+    <div class="stat"><span class="num" id="stat-progress">0</span><span class="lbl">In progress</span></div>
+    <div class="stat"><span class="num" id="stat-solved">0</span><span class="lbl">Solved</span></div>
+  </div>
+
+  <section class="panel" aria-labelledby="list-heading">
+    <div class="row" style="margin-bottom:12px">
+      <h2 id="list-heading" style="margin:0">Problems</h2>
+      <span class="spacer"></span>
+      <button type="button" id="export-btn">Export JSON</button>
+      <button type="button" id="import-btn">Import JSON</button>
+      <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+    </div>
+    <div class="controls" style="margin-bottom:12px">
+      <div>
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Title, description, or tag">
+      </div>
+      <div>
+        <label for="filter-status">Status</label>
+        <select id="filter-status">
+          <option value="all">All</option>
+          <option value="open">Open</option>
+          <option value="in-progress">In progress</option>
+          <option value="solved">Solved</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-severity">Severity</label>
+        <select id="filter-severity">
+          <option value="all">All</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div>
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="severity">Severity</option>
+          <option value="frequency">Frequency</option>
+          <option value="title">Title A–Z</option>
+        </select>
+      </div>
+    </div>
+    <p class="count" id="count"></p>
+    <ul class="list" id="list"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Separate key from the Lab 2 problem-tracker so the two apps never share data.
+  const STORAGE_KEY = "one-shot-tracker.problems.v1";
+
+  const STATUSES = ["open", "in-progress", "solved"];
+  const SEVERITIES = ["low", "medium", "high"];
+  const FREQUENCIES = ["daily", "weekly", "monthly", "rarely"];
+  const LABELS = {
+    open: "Open", "in-progress": "In progress", solved: "Solved",
+    low: "Low", medium: "Medium", high: "High",
+    daily: "Daily", weekly: "Weekly", monthly: "Monthly", rarely: "Rarely"
+  };
+  const SEVERITY_RANK = { high: 0, medium: 1, low: 2 };
+  const FREQUENCY_RANK = { daily: 0, weekly: 1, monthly: 2, rarely: 3 };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    message: $("message"), recovery: $("recovery"),
+    form: $("problem-form"), editId: $("edit-id"), title: $("title"),
+    description: $("description"), frequency: $("frequency"), severity: $("severity"),
+    status: $("status"), tags: $("tags"), submitBtn: $("submit-btn"), cancelEdit: $("cancel-edit"),
+    formHeading: $("form-heading"),
+    search: $("search"), filterStatus: $("filter-status"), filterSeverity: $("filter-severity"), sort: $("sort"),
+    count: $("count"), list: $("list"),
+    exportBtn: $("export-btn"), importBtn: $("import-btn"), importFile: $("import-file"),
+    downloadRaw: $("download-raw"), resetStorage: $("reset-storage"),
+    statTotal: $("stat-total"), statOpen: $("stat-open"), statProgress: $("stat-progress"), statSolved: $("stat-solved")
+  };
+
+  // problems === null means saved data couldn't be loaded; all saving is blocked.
+  let problems = null;
+  let messageTimer = null;
+
+  // ---------- Helpers ----------
+  function makeId() {
+    if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function pick(value, allowed, fallback) {
+    return allowed.includes(value) ? value : fallback;
+  }
+
+  function parseTags(text) {
+    const seen = new Set();
+    return text.split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => t && !seen.has(t) && seen.add(t))
+      .slice(0, 10);
+  }
+
+  // Turn anything loaded from storage or a file into a well-formed problem (or null).
+  function normalize(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const title = typeof raw.title === "string" ? raw.title.trim() : "";
+    if (!title) return null;
+    const created = typeof raw.createdAt === "string" && !isNaN(Date.parse(raw.createdAt))
+      ? raw.createdAt : new Date().toISOString();
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : makeId(),
+      title: title.slice(0, 120),
+      description: typeof raw.description === "string" ? raw.description.slice(0, 2000) : "",
+      frequency: pick(raw.frequency, FREQUENCIES, "weekly"),
+      severity: pick(raw.severity, SEVERITIES, "medium"),
+      status: pick(raw.status, STATUSES, "open"),
+      tags: Array.isArray(raw.tags) ? raw.tags.filter((t) => typeof t === "string").slice(0, 10) : [],
+      createdAt: created,
+      updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : created
+    };
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function showMessage(text, kind) {
+    els.message.textContent = text;
+    els.message.className = "message " + (kind || "ok");
+    clearTimeout(messageTimer);
+    if (kind !== "error") {
+      messageTimer = setTimeout(() => els.message.classList.add("hidden"), 4000);
+    }
+  }
+
+  function downloadText(filename, text) {
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function stamp() {
+    return new Date().toISOString().replace(/[:.]/g, "-");
+  }
+
+  // ---------- Storage ----------
+  function loadProblems() {
+    let raw;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      throw new Error("This browser blocked access to local storage.");
+    }
+    if (raw === null) return [];
+    const parsed = JSON.parse(raw); // throws on corrupt JSON
+    if (!Array.isArray(parsed)) throw new Error("Saved data is not a list of problems.");
+    return parsed.map(normalize).filter(Boolean);
+  }
+
+  // Saves a new array. Only updates in-memory state if the write succeeds.
+  function saveProblems(next) {
+    if (problems === null) {
+      showMessage("Saving is disabled because your saved data couldn't be loaded.", "error");
+      return false;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (err) {
+      showMessage("Couldn't save: " + (err && err.name === "QuotaExceededError"
+        ? "browser storage is full." : "storage is unavailable."), "error");
+      return false;
+    }
+    problems = next;
+    return true;
+  }
+
+  // ---------- Rendering ----------
+  function updateStats() {
+    const list = problems || [];
+    els.statTotal.textContent = list.length;
+    els.statOpen.textContent = list.filter((p) => p.status === "open").length;
+    els.statProgress.textContent = list.filter((p) => p.status === "in-progress").length;
+    els.statSolved.textContent = list.filter((p) => p.status === "solved").length;
+  }
+
+  function visibleProblems() {
+    const q = els.search.value.trim().toLowerCase();
+    const st = els.filterStatus.value;
+    const sv = els.filterSeverity.value;
+    const filtered = problems.filter((p) =>
+      (st === "all" || p.status === st) &&
+      (sv === "all" || p.severity === sv) &&
+      (!q || p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.includes(q)))
+    );
+    const sorters = {
+      newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+      oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+      severity: (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || b.createdAt.localeCompare(a.createdAt),
+      frequency: (a, b) => FREQUENCY_RANK[a.frequency] - FREQUENCY_RANK[b.frequency] || b.createdAt.localeCompare(a.createdAt),
+      title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+    };
+    return filtered.sort(sorters[els.sort.value] || sorters.newest);
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderCard(p) {
+    const li = el("li", "card sev-" + p.severity + " status-" + p.status);
+
+    li.appendChild(el("h3", "card-title", p.title));
+    if (p.description) li.appendChild(el("p", "card-desc", p.description));
+
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", "pill " + p.status, LABELS[p.status]));
+    meta.appendChild(el("span", "", "Severity: " + LABELS[p.severity]));
+    meta.appendChild(el("span", "", "Happens: " + LABELS[p.frequency]));
+    meta.appendChild(el("span", "", "Added " + formatDate(p.createdAt)));
+    if (p.updatedAt !== p.createdAt) meta.appendChild(el("span", "", "Updated " + formatDate(p.updatedAt)));
+    p.tags.forEach((t) => meta.appendChild(el("span", "tag", "#" + t)));
+    li.appendChild(meta);
+
+    const actions = el("div", "row card-actions");
+    const selId = "status-" + p.id;
+    const selLabel = el("label", "sr-only", "Status for " + p.title);
+    selLabel.htmlFor = selId;
+    const sel = el("select");
+    sel.id = selId;
+    STATUSES.forEach((s) => {
+      const opt = el("option", "", LABELS[s]);
+      opt.value = s;
+      opt.selected = s === p.status;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", () => changeStatus(p.id, sel.value, sel));
+    actions.appendChild(selLabel);
+    actions.appendChild(sel);
+
+    const editBtn = el("button", "", "Edit");
+    editBtn.type = "button";
+    editBtn.setAttribute("aria-label", "Edit " + p.title);
+    editBtn.addEventListener("click", () => startEdit(p.id));
+    actions.appendChild(editBtn);
+
+    const delBtn = el("button", "danger", "Delete");
+    delBtn.type = "button";
+    delBtn.setAttribute("aria-label", "Delete " + p.title);
+    delBtn.addEventListener("click", () => deleteProblem(p.id));
+    actions.appendChild(delBtn);
+
+    li.appendChild(actions);
+    return li;
+  }
+
+  function render() {
+    updateStats();
+    els.list.replaceChildren();
+    if (problems === null) {
+      els.count.textContent = "";
+      els.list.appendChild(el("li", "empty", "Problems are unavailable until saved data is recovered."));
+      return;
+    }
+    const shown = visibleProblems();
+    const filtering = shown.length !== problems.length ||
+      els.search.value.trim() || els.filterStatus.value !== "all" || els.filterSeverity.value !== "all";
+    const noun = problems.length === 1 ? "problem" : "problems";
+    els.count.textContent = filtering
+      ? `Showing ${shown.length} of ${problems.length} ${noun}`
+      : `${problems.length} ${noun}`;
+
+    if (shown.length === 0) {
+      els.list.appendChild(el("li", "empty", problems.length === 0
+        ? "No problems yet. Add your first one above."
+        : "No problems match your search and filters."));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    shown.forEach((p) => frag.appendChild(renderCard(p)));
+    els.list.appendChild(frag);
+  }
+
+  // ---------- Actions ----------
+  function resetForm() {
+    els.form.reset();
+    els.editId.value = "";
+    els.formHeading.textContent = "Add a problem";
+    els.submitBtn.textContent = "Add problem";
+    els.cancelEdit.classList.add("hidden");
+  }
+
+  function startEdit(id) {
+    const p = problems.find((x) => x.id === id);
+    if (!p) return;
+    els.editId.value = p.id;
+    els.title.value = p.title;
+    els.description.value = p.description;
+    els.frequency.value = p.frequency;
+    els.severity.value = p.severity;
+    els.status.value = p.status;
+    els.tags.value = p.tags.join(", ");
+    els.formHeading.textContent = "Edit problem";
+    els.submitBtn.textContent = "Save changes";
+    els.cancelEdit.classList.remove("hidden");
+    els.form.scrollIntoView({ behavior: "smooth", block: "start" });
+    els.title.focus({ preventScroll: true });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const title = els.title.value.trim();
+    if (!title) {
+      showMessage("Please enter a title for the problem.", "error");
+      els.title.focus();
+      return;
+    }
+    const now = new Date().toISOString();
+    const fields = {
+      title,
+      description: els.description.value.trim(),
+      frequency: pick(els.frequency.value, FREQUENCIES, "weekly"),
+      severity: pick(els.severity.value, SEVERITIES, "medium"),
+      status: pick(els.status.value, STATUSES, "open"),
+      tags: parseTags(els.tags.value)
+    };
+    const editId = els.editId.value;
+    let next;
+    if (editId) {
+      next = problems.map((p) => p.id === editId ? { ...p, ...fields, updatedAt: now } : p);
+    } else {
+      next = [{ id: makeId(), ...fields, createdAt: now, updatedAt: now }, ...problems];
+    }
+    if (saveProblems(next)) {
+      showMessage(editId ? "Changes saved." : "Problem added.", "ok");
+      resetForm();
+      render();
+    }
+  }
+
+  function changeStatus(id, status, selectEl) {
+    const prev = problems.find((p) => p.id === id);
+    if (!prev) return;
+    const next = problems.map((p) => p.id === id
+      ? { ...p, status: pick(status, STATUSES, p.status), updatedAt: new Date().toISOString() } : p);
+    if (saveProblems(next)) {
+      render();
+    } else {
+      selectEl.value = prev.status; // revert on failed save
+    }
+  }
+
+  function deleteProblem(id) {
+    const p = problems.find((x) => x.id === id);
+    if (!p) return;
+    if (!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
+    if (saveProblems(problems.filter((x) => x.id !== id))) {
+      if (els.editId.value === id) resetForm();
+      showMessage("Problem deleted.", "ok");
+      render();
+    }
+  }
+
+  function exportProblems() {
+    if (problems === null) return;
+    downloadText(`problems-${stamp()}.json`, JSON.stringify(problems, null, 2));
+    showMessage(`Exported ${problems.length} problem${problems.length === 1 ? "" : "s"}.`, "ok");
+  }
+
+  function importProblems(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(reader.result);
+      } catch {
+        showMessage("That file isn't valid JSON.", "error");
+        return;
+      }
+      if (!Array.isArray(parsed)) {
+        showMessage("That file doesn't contain a list of problems.", "error");
+        return;
+      }
+      const incoming = parsed.map(normalize).filter(Boolean);
+      if (incoming.length === 0) {
+        showMessage("No valid problems found in that file.", "error");
+        return;
+      }
+      // Merge by id: imported items replace existing ones with the same id, others are added.
+      const byId = new Map(problems.map((p) => [p.id, p]));
+      let added = 0, updated = 0;
+      incoming.forEach((p) => {
+        if (byId.has(p.id)) updated++; else added++;
+        byId.set(p.id, p);
+      });
+      if (!confirm(`Import ${incoming.length} problem(s)? ${added} new, ${updated} will replace existing ones.`)) return;
+      if (saveProblems([...byId.values()])) {
+        showMessage(`Imported: ${added} added, ${updated} updated.`, "ok");
+        render();
+      }
+    };
+    reader.onerror = () => showMessage("Couldn't read that file.", "error");
+    reader.readAsText(file);
+  }
+
+  // ---------- Recovery (only shown when saved data is unreadable) ----------
+  function readRaw() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+  }
+
+  function downloadRaw() {
+    const raw = readRaw();
+    if (raw === null) {
+      showMessage("Couldn't read the saved data to download it.", "error");
+      return false;
+    }
+    downloadText(`problem-tracker-raw-${stamp()}.json`, raw);
+    return true;
+  }
+
+  function backupAndReset() {
+    if (!confirm("This copies your unreadable data to a backup key, downloads it as a file, then starts an empty list. Continue?")) return;
+    const raw = readRaw();
+    if (raw === null) {
+      showMessage("Couldn't read the saved data, so nothing was changed.", "error");
+      return;
+    }
+    const backupKey = `${STORAGE_KEY}.backup-${stamp()}`;
+    try {
+      localStorage.setItem(backupKey, raw);
+      if (localStorage.getItem(backupKey) !== raw) throw new Error("mismatch");
+    } catch {
+      showMessage("Couldn't create a backup copy, so nothing was changed.", "error");
+      return;
+    }
+    downloadText(`problem-tracker-raw-${stamp()}.json`, raw);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      showMessage("Backup saved, but the old data couldn't be cleared.", "error");
+      return;
+    }
+    problems = [];
+    setLocked(false);
+    showMessage(`Started fresh. Old data backed up under "${backupKey}" and downloaded.`, "ok");
+    render();
+  }
+
+  function setLocked(locked) {
+    els.recovery.classList.toggle("hidden", !locked);
+    [els.title, els.description, els.frequency, els.severity, els.status, els.tags,
+     els.submitBtn, els.search, els.filterStatus, els.filterSeverity, els.sort,
+     els.exportBtn, els.importBtn].forEach((c) => { c.disabled = locked; });
+  }
+
+  // ---------- Wire up ----------
+  els.form.addEventListener("submit", handleSubmit);
+  els.cancelEdit.addEventListener("click", resetForm);
+  [els.search, els.filterStatus, els.filterSeverity, els.sort].forEach((c) =>
+    c.addEventListener("input", () => { if (problems !== null) render(); }));
+  els.exportBtn.addEventListener("click", exportProblems);
+  els.importBtn.addEventListener("click", () => els.importFile.click());
+  els.importFile.addEventListener("change", () => {
+    const file = els.importFile.files[0];
+    if (file) importProblems(file);
+    els.importFile.value = "";
+  });
+  els.downloadRaw.addEventListener("click", downloadRaw);
+  els.resetStorage.addEventListener("click", backupAndReset);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.editId.value) resetForm();
+  });
+
+  try {
+    problems = loadProblems();
+    setLocked(false);
+  } catch (err) {
+    problems = null;
+    setLocked(true);
+    showMessage("Couldn't load saved problems: " + err.message + " Saving is disabled so nothing gets overwritten.", "error");
+  }
+  render();
+})();
+</script>
+</body>
+</html>
