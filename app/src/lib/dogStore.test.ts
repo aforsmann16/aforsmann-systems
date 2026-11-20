@@ -8,9 +8,9 @@ const newDog: DogInput = {
 };
 
 describe("loadDogs", () => {
-  it("starts a brand-new browser with the eight sample dogs and saves them", () => {
+  it("starts a brand-new browser with the eight sample dogs, without writing anything", () => {
     expect(loadDogs()).toEqual(SAMPLE_DOGS);
-    expect(JSON.parse(localStorage.getItem(DOGS_KEY)!)).toEqual(SAMPLE_DOGS);
+    expect(localStorage.getItem(DOGS_KEY)).toBeNull();
   });
 
   it("returns an empty list when the shelter has no dogs (not an error)", () => {
@@ -46,8 +46,9 @@ describe("saveDog", () => {
   const today = new Date(2026, 10, 19); // 19 Nov 2026 (months count from 0)
 
   // S1-AC1: the saved dog is stored with the others, so it shows in the dog list.
-  it("adds a new dog with a new id", () => {
+  it("adds a new dog with a new id, keeping the sample dogs", () => {
     const saved = saveDog(newDog, today);
+    expect(JSON.parse(localStorage.getItem(DOGS_KEY)!)).toHaveLength(SAMPLE_DOGS.length + 1);
     expect(saved.id).toBeTruthy();
     expect(loadDogs()).toHaveLength(SAMPLE_DOGS.length + 1);
     expect(getDog(saved.id)).toEqual(saved);

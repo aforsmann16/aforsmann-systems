@@ -3,8 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
-import { loadAnswers, saveAnswers } from "@/lib/homeStore";
+import { HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
 import { parseQuestionId } from "@/lib/questions";
+import { useStoredText } from "@/lib/storage";
 import { HomeQuestions } from "./HomeQuestions";
 
 export function QuestionsScreen() {
@@ -12,7 +13,15 @@ export function QuestionsScreen() {
   use(browser("Home answers are saved in this browser's localStorage."));
   const router = useRouter();
   const only = parseQuestionId(useSearchParams().get("only"));
-  const [initial] = useState(() => loadAnswers());
+  const saved = parseAnswers(useStoredText(HOME_KEY));
+
+  // Next.js keeps this page alive (hidden) after we leave it. Each visit should start fresh at the
+  // first question, so leaving bumps `visit`, which gives HomeQuestions a brand-new state.
+  const [visit, setVisit] = useState(0);
+  function leave() {
+    setVisit((n) => n + 1);
+    router.push("/");
+  }
 
   return (
     <>
@@ -22,13 +31,14 @@ export function QuestionsScreen() {
       </header>
       <main className="flex-1">
         <HomeQuestions
-          initial={initial}
+          key={`${visit}-${only ?? "all"}`}
+          initial={saved}
           only={only}
           onDone={(answers) => {
             saveAnswers(answers);
-            router.push("/");
+            leave();
           }}
-          onCancel={() => router.push("/")}
+          onCancel={leave}
         />
       </main>
     </>

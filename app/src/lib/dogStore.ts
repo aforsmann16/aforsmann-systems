@@ -1,6 +1,7 @@
 // Reads and writes dogs in the browser's localStorage (v1 has no database; see v1-spec.md "Data").
 // Screens call these functions instead of touching localStorage, so Lab 6 can swap in Supabase here.
 import { SAMPLE_DOGS } from "./sampleDogs";
+import { readStored, STORAGE_UNAVAILABLE, writeStored } from "./storage";
 import {
   CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
 } from "./types";
@@ -24,24 +25,21 @@ type LoadOptions = {
 };
 
 /**
- * Loads every dog. On the very first visit, nothing is saved yet, so the sample dogs are saved
- * and returned. Throws DogLoadError if storage can't be read or holds damaged data.
+ * Loads every dog. Throws DogLoadError if storage can't be read or holds damaged data.
  */
 export function loadDogs({ simulateFailure = false }: LoadOptions = {}): Dog[] {
   if (simulateFailure) throw new DogLoadError("Simulated load failure (?fail=1).");
+  return parseDogs(readStored(DOGS_KEY));
+}
 
-  let raw: string | null;
-  try {
-    raw = localStorage.getItem(DOGS_KEY);
-  } catch {
-    // For example, the browser blocks storage for this site.
-    throw new DogLoadError();
-  }
-
-  if (raw === null) {
-    writeDogs(SAMPLE_DOGS);
-    return [...SAMPLE_DOGS];
-  }
+/**
+ * Turns the saved text into dogs. Nothing saved yet (a brand-new browser) means the sample dogs;
+ * they're stored for real the first time staff save a dog. Doesn't write anything itself.
+ */
+export function parseDogs(raw: string | null): Dog[] {
+  // For example, the browser blocks storage for this site.
+  if (raw === STORAGE_UNAVAILABLE) throw new DogLoadError();
+  if (raw === null) return [...SAMPLE_DOGS];
 
   let parsed: unknown;
   try {
@@ -87,7 +85,7 @@ export function toISODate(date: Date): string {
 }
 
 function writeDogs(dogs: Dog[]) {
-  localStorage.setItem(DOGS_KEY, JSON.stringify(dogs));
+  writeStored(DOGS_KEY, JSON.stringify(dogs));
 }
 
 function isDog(value: unknown): value is Dog {

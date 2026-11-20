@@ -1,6 +1,6 @@
 // Decides which main-screen state to show, in the order design/flow.md draws it:
 // did the dogs load? -> are there any dogs? -> are answers saved? -> any matches?
-import { loadDogs } from "./dogStore";
+import { parseDogs } from "./dogStore";
 import { matchDogs, newestFirst, type MatchResult } from "./match";
 import type { Dog, HomeAnswers } from "./types";
 
@@ -17,10 +17,10 @@ export type ListState =
   | { kind: "noMatches"; result: MatchResult; total: number } // AC5 (+ AC11 hidden list)
   | { kind: "list"; result: MatchResult; total: number }; // AC1-4, AC7, AC10, AC11
 
-/** Loads the dogs and reports the outcome instead of throwing, for the screens to show. */
-export function tryLoadDogs(simulateFailure = false): DogsLoad {
+/** Turns the saved dog text into a load outcome (instead of throwing), for screens to show. */
+export function dogsLoadFrom(raw: string | null): DogsLoad {
   try {
-    return { status: "loaded", dogs: loadDogs({ simulateFailure }) };
+    return { status: "loaded", dogs: parseDogs(raw) };
   } catch {
     return { status: "error" };
   }

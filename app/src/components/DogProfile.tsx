@@ -4,16 +4,17 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { browser } from "react-dom";
-import { getDog } from "@/lib/dogStore";
+import { DOGS_KEY, parseDogs } from "@/lib/dogStore";
 import { describeDetail, formatAgeLong, formatDate } from "@/lib/labels";
+import { useStoredText } from "@/lib/storage";
 import type { Dog } from "@/lib/types";
 import { LoadError } from "./LoadError";
 
 type State = { status: "error" } | { status: "notFound" } | { status: "found"; dog: Dog };
 
-function readDog(id: string): State {
+function findDog(raw: string | null, id: string): State {
   try {
-    const dog = getDog(id);
+    const dog = parseDogs(raw).find((d) => d.id === id);
     return dog ? { status: "found", dog } : { status: "notFound" };
   } catch {
     return { status: "error" };
@@ -23,7 +24,9 @@ function readDog(id: string): State {
 export function DogProfile({ id }: { id: string }) {
   // Dogs live in this browser's localStorage, so this screen renders only in the browser.
   use(browser("Dogs are saved in this browser's localStorage."));
-  const [state, setState] = useState<State>(() => readDog(id));
+  // Always the latest saved dog, e.g. right after staff edit it (S1-AC3 date shows at once).
+  const state = findDog(useStoredText(DOGS_KEY), id);
+  const [, setAttempt] = useState(0); // Try again re-reads storage
 
   return (
     <>
@@ -33,7 +36,7 @@ export function DogProfile({ id }: { id: string }) {
         </Link>
       </header>
       <main className="flex-1 px-4 py-5">
-        {state.status === "error" && <LoadError onRetry={() => setState(readDog(id))} />}
+        {state.status === "error" && <LoadError onRetry={() => setAttempt((n) => n + 1)} />}
         {state.status === "notFound" && <p>We couldn&apos;t find that dog. It may have been removed.</p>}
         {state.status === "found" && <ProfileDetails dog={state.dog} />}
       </main>

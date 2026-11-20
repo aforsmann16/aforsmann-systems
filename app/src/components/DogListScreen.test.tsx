@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { DOGS_KEY } from "@/lib/dogStore";
@@ -198,5 +198,32 @@ describe("S3: why dogs are hidden", () => {
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(screen.queryByText(/hidden/)).not.toBeInTheDocument();
+  });
+});
+
+describe("My home chips", () => {
+  it("links each chip to just its own question", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByRole("link", { name: "Change answer: 🏢 Apartment" }))
+      .toHaveAttribute("href", "/questions?only=apartment");
+    expect(screen.getByRole("link", { name: "Change answer: 🐈 Has cats" }))
+      .toHaveAttribute("href", "/questions?only=cats");
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/questions");
+  });
+});
+
+describe("staying in sync with saved data", () => {
+  // Next.js keeps the list alive (hidden) while the foster is on /questions. When they come back,
+  // the list must show the answers they just saved, not the ones it started with.
+  it("updates the bar and the list when the answers change elsewhere", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByText("🏢 Apartment")).toBeInTheDocument();
+
+    act(() => saveAnswers({ ...catsFlatMedium, livesInApartment: "No", maxExercise: "High" }));
+
+    expect(screen.getByText("🏠 House")).toBeInTheDocument();
+    expect(screen.getByText("5 of 8 dogs fit.")).toBeInTheDocument(); // Juniper now fits
   });
 });

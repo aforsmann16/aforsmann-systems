@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { HOME_KEY } from "@/lib/homeStore";
-import { nav } from "@/test/navigation";
+import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
+import { nav, setSearch } from "@/test/navigation";
 import { HomeQuestions } from "./HomeQuestions";
 import { QuestionsScreen } from "./QuestionsScreen";
 
@@ -79,5 +79,41 @@ describe("/questions screen", () => {
       hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium",
     });
     expect(nav.push).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("Change one answer (Nielsen #3 fix)", () => {
+  it("opens only the chosen question, with the saved answer selected", () => {
+    saveAnswers({ hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" });
+    setSearch("only=apartment");
+    render(<QuestionsScreen />);
+    expect(screen.getByText("Change one answer")).toBeInTheDocument();
+    expect(screen.queryByText(/Question \d of 3/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Do you live in an apartment?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Yes, an apartment" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("changes only that answer and goes back to the list", async () => {
+    saveAnswers({ hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" });
+    setSearch("only=apartment");
+    render(<QuestionsScreen />);
+    await click("No, a house");
+    expect(loadAnswers()).toEqual({ hasCats: "Yes", livesInApartment: "No", maxExercise: "Medium" });
+    expect(nav.push).toHaveBeenCalledWith("/");
+  });
+
+  it("goes back to the list without changes when the foster taps Back", async () => {
+    saveAnswers({ hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" });
+    setSearch("only=cats");
+    render(<QuestionsScreen />);
+    await click("← Back");
+    expect(nav.push).toHaveBeenCalledWith("/");
+    expect(loadAnswers()?.hasCats).toBe("Yes");
+  });
+
+  it("starts from question 1 for an unknown ?only value", () => {
+    setSearch("only=garden");
+    render(<QuestionsScreen />);
+    expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
   });
 });

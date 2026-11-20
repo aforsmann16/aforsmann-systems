@@ -53,7 +53,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 9 | First visit goes to the questions. A return visit uses the saved answers. | S3-AC9, AC10 | `src/app/page.tsx` | A private window shows the questions first. After answering, a reload goes straight to the list. | Done |
 | 10 | Filtered list: "My home" bar chips, "N of M dogs fit", rows labelled "Cat compatibility unknown" or "Space needs unknown", and the no-matches message. | S3-AC1 to AC5, AC7, AC10 | `src/components/MyHomeBar.tsx`, `src/app/page.tsx` | Cats + apartment + Medium shows "4 of 8 dogs fit". Cats + apartment + Low shows the no-matches message. | Done |
 | 11 | "Why N dogs are hidden": each hidden dog and the answer or answers that hid it. Also shown on the no-matches screen. | S3-AC11 | `src/components/HiddenDogs.tsx` | Pepper lists three reasons. | Done |
-| 12 | Tapping a "My home" chip opens just that question with the saved answer selected (`?only=`). Tapping an empty bar starts at question 1. | S3 (Nielsen #3 fix) | `src/app/questions/page.tsx`, `MyHomeBar.tsx` | Tap "Apartment", change it, and come back with only that answer changed. | |
+| 12 | Tapping a "My home" chip opens just that question with the saved answer selected (`?only=`). Tapping an empty bar starts at question 1. | S3 (Nielsen #3 fix) | `src/app/questions/page.tsx`, `MyHomeBar.tsx` | Tap "Apartment", change it, and come back with only that answer changed. | Done |
 | 13 | Clear as its own button. It shows every dog and "Answers cleared. Undo" for about 5 seconds. Undo puts the answers back. | S3-AC6, AC14 | `src/components/UndoToast.tsx`, `MyHomeBar.tsx` | Clear shows all 8 dogs. Undo brings back the chips and the filter. | |
 | 14 | Staff mode switch, saved in the browser and labelled "demo only, not secure". Add and edit controls appear only when it's on. | S1-AC4 | `src/lib/staffMode.ts`, `src/components/StaffToggle.tsx` | Switch off: no Add or Edit buttons. Switch on: they appear. | |
 | 15 | Add / edit dog form. The three fit fields are required choices with no default. If any is blank: "Choose an option for every field. Pick Unknown if you're not sure." Saving sets Last updated. | S1-AC1, AC2, AC3 | `src/app/staff/dogs/...`, `src/components/DogForm.tsx`, `src/lib/validateDog.ts` + test | Save with cats blank: the message shows. Fill it in: the dog appears in the list with today's date. | |
@@ -97,7 +97,7 @@ has been seen working in the running app. The wording is shortened. The full cri
 - [ ] AC14: clearing shows "Answers cleared. Undo" for a few seconds, and Undo restores the answers (Task 13)
 
 **Design fixes (Nielsen #3, from decision.md)**
-- [ ] Tapping a "My home" chip opens just that question (Task 12)
+- [x] Tapping a "My home" chip opens just that question (Task 12)
 - [ ] Clear is its own button, separate from Edit (Task 13)
 
 ## How each task is checked

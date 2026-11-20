@@ -24,13 +24,16 @@ export function MyHomeBar({ answers }: { answers: HomeAnswers | null }) {
             const skipped = value === "Skipped";
             return (
               <li key={q.id}>
-                <span
-                  className={`inline-block rounded-full border px-2.5 py-1 text-sm ${
+                {/* Nielsen #3 fix (decision.md): a chip opens just its own question. */}
+                <Link
+                  href={`/questions?only=${q.id}`}
+                  aria-label={`Change answer: ${chipText(q.key, value)}`}
+                  className={`inline-block rounded-full border px-2.5 py-1 text-sm hover:border-accent ${
                     skipped ? "border-dashed border-line text-muted" : "border-line bg-white"
                   }`}
                 >
                   {chipText(q.key, value)}
-                </span>
+                </Link>
               </li>
             );
           })}

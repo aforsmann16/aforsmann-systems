@@ -1,5 +1,6 @@
 // Saves the foster's home answers in this browser only (v1-spec.md: "Home answers are saved in
 // the browser for v1"). They never leave the device, which meets NFR-1 (privacy).
+import { readStored, writeStored } from "./storage";
 import { MAX_EXERCISE, YES_NO_SKIPPED, type HomeAnswers } from "./types";
 
 export const HOME_KEY = "fosterMatch.home";
@@ -10,22 +11,26 @@ export const HOME_KEY = "fosterMatch.home";
  * Damaged or unreadable data is treated as "no answers", so the foster is simply asked again.
  */
 export function loadAnswers(): HomeAnswers | null {
+  return parseAnswers(readStored(HOME_KEY));
+}
+
+/** Turns the saved text into answers, or null. Doesn't read or write storage itself. */
+export function parseAnswers(raw: string | null): HomeAnswers | null {
+  if (raw === null) return null;
   try {
-    const raw = localStorage.getItem(HOME_KEY);
-    if (raw === null) return null;
     const parsed: unknown = JSON.parse(raw);
     return isHomeAnswers(parsed) ? parsed : null;
   } catch {
-    return null;
+    return null; // includes STORAGE_UNAVAILABLE, which isn't JSON
   }
 }
 
 export function saveAnswers(answers: HomeAnswers) {
-  localStorage.setItem(HOME_KEY, JSON.stringify(answers));
+  writeStored(HOME_KEY, JSON.stringify(answers));
 }
 
 export function clearAnswers() {
-  localStorage.removeItem(HOME_KEY);
+  writeStored(HOME_KEY, null);
 }
 
 function isHomeAnswers(value: unknown): value is HomeAnswers {

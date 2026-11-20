@@ -4,9 +4,10 @@
 import { useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
-import { loadAnswers, saveAnswers } from "@/lib/homeStore";
-import { pickListState, tryLoadDogs, type DogsLoad } from "@/lib/listState";
-import type { HomeAnswers } from "@/lib/types";
+import { DOGS_KEY } from "@/lib/dogStore";
+import { HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
+import { dogsLoadFrom, pickListState, type DogsLoad } from "@/lib/listState";
+import { useStoredText } from "@/lib/storage";
 import { DogRow } from "./DogRow";
 import { HiddenDogs } from "./HiddenDogs";
 import { HomeQuestions } from "./HomeQuestions";
@@ -18,16 +19,21 @@ export function DogListScreen() {
   // renders the screen only in the browser; the server sends the <Suspense> fallback instead.
   use(browser("Dogs and home answers are saved in this browser's localStorage."));
 
-  // ?fail=1 makes the first load fail on purpose, to show the error state (S3-AC12).
-  const simulateFailure = useSearchParams().get("fail") === "1";
-  const [load, setLoad] = useState<DogsLoad>(() => tryLoadDogs(simulateFailure));
-  const [answers, setAnswers] = useState<HomeAnswers | null>(() => loadAnswers()); // AC10
+  // Always the latest saved dogs and answers, even after visiting another page (AC10).
+  const rawDogs = useStoredText(DOGS_KEY);
+  const answers = parseAnswers(useStoredText(HOME_KEY));
 
+  // ?fail=1 makes the first load fail on purpose, to show the error state (S3-AC12).
+  const [failOnPurpose, setFailOnPurpose] = useState(useSearchParams().get("fail") === "1");
+  // Bumped by Try again so the screen re-reads storage.
+  const [, setAttempt] = useState(0);
+
+  const load: DogsLoad = failOnPurpose ? { status: "error" } : dogsLoadFrom(rawDogs);
   const state = pickListState(load, answers);
 
-  function finishQuestions(newAnswers: HomeAnswers) {
-    saveAnswers(newAnswers);
-    setAnswers(newAnswers);
+  function retry() {
+    setFailOnPurpose(false);
+    setAttempt((n) => n + 1);
   }
 
   return (
@@ -37,9 +43,9 @@ export function DogListScreen() {
         <p className="text-sm opacity-85">Pine Hollow Animal Shelter</p>
       </header>
       <main className="flex-1">
-        {state.kind === "error" && <LoadError onRetry={() => setLoad(tryLoadDogs())} />}
+        {state.kind === "error" && <LoadError onRetry={retry} />}
         {state.kind === "noDogs" && <NoDogs />}
-        {state.kind === "questions" && <HomeQuestions initial={null} onDone={finishQuestions} />}
+        {state.kind === "questions" && <HomeQuestions initial={null} onDone={saveAnswers} />}
         {(state.kind === "list" || state.kind === "noMatches") && (
           <>
             <MyHomeBar answers={answers} />
