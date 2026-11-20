@@ -1,0 +1,107 @@
+// Reads and writes dogs in the browser's localStorage (v1 has no database; see v1-spec.md "Data").
+// Screens call these functions instead of touching localStorage, so Lab 6 can swap in Supabase here.
+import { SAMPLE_DOGS } from "./sampleDogs";
+import {
+  CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
+} from "./types";
+
+export const DOGS_KEY = "fosterMatch.dogs";
+
+/** Thrown when the dog list can't be loaded. Screens show the S3-AC12 error state for it. */
+export class DogLoadError extends Error {
+  constructor(message = "The dog list could not be loaded.") {
+    super(message);
+    this.name = "DogLoadError";
+  }
+}
+
+/** A dog as staff type it in: everything except the fields the system sets. */
+export type DogInput = Omit<Dog, "id" | "lastUpdated"> & { id?: string };
+
+type LoadOptions = {
+  /** Fails on purpose, so the error state can be seen in the running app (`?fail=1`). */
+  simulateFailure?: boolean;
+};
+
+/**
+ * Loads every dog. On the very first visit, nothing is saved yet, so the sample dogs are saved
+ * and returned. Throws DogLoadError if storage can't be read or holds damaged data.
+ */
+export function loadDogs({ simulateFailure = false }: LoadOptions = {}): Dog[] {
+  if (simulateFailure) throw new DogLoadError("Simulated load failure (?fail=1).");
+
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(DOGS_KEY);
+  } catch {
+    // For example, the browser blocks storage for this site.
+    throw new DogLoadError();
+  }
+
+  if (raw === null) {
+    writeDogs(SAMPLE_DOGS);
+    return [...SAMPLE_DOGS];
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new DogLoadError("Saved dog data is damaged.");
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isDog)) {
+    throw new DogLoadError("Saved dog data is damaged.");
+  }
+  return parsed;
+}
+
+/** Finds one dog by id, or returns undefined if there's no such dog. */
+export function getDog(id: string, options?: LoadOptions): Dog | undefined {
+  return loadDogs(options).find((dog) => dog.id === id);
+}
+
+/**
+ * Saves a new dog (no id) or replaces an existing one (same id).
+ * Sets lastUpdated to today on every save (S1-AC3) and returns the saved dog.
+ */
+export function saveDog(input: DogInput, today: Date = new Date()): Dog {
+  const dogs = loadDogs();
+  const dog: Dog = {
+    ...input,
+    id: input.id ?? crypto.randomUUID(),
+    lastUpdated: toISODate(today),
+  };
+  const index = dogs.findIndex((d) => d.id === dog.id);
+  if (index === -1) dogs.push(dog);
+  else dogs[index] = dog;
+  writeDogs(dogs);
+  return dog;
+}
+
+/** Formats a date as "YYYY-MM-DD" using the browser's local calendar day, not UTC. */
+export function toISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function writeDogs(dogs: Dog[]) {
+  localStorage.setItem(DOGS_KEY, JSON.stringify(dogs));
+}
+
+function isDog(value: unknown): value is Dog {
+  if (typeof value !== "object" || value === null) return false;
+  const d = value as Record<string, unknown>;
+  return (
+    typeof d.id === "string" &&
+    typeof d.name === "string" &&
+    typeof d.breed === "string" &&
+    typeof d.ageYears === "number" &&
+    typeof d.lastUpdated === "string" &&
+    (SEXES as readonly unknown[]).includes(d.sex) &&
+    (ENERGY_LEVELS as readonly unknown[]).includes(d.energyLevel) &&
+    (CAT_COMPATIBILITY as readonly unknown[]).includes(d.catCompatibility) &&
+    (SPACE_NEEDS as readonly unknown[]).includes(d.spaceNeeds)
+  );
+}
