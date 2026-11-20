@@ -18,6 +18,10 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
   running app by adding `?fail=1` to the URL.
 - **Versions:** Next.js 16.4, Tailwind 4, and Vitest 5. `@types/node` was upgraded from 20 to 24
   because Vitest 5 needs 22 or newer.
+- **Screen tests:** React Testing Library and jsdom (a simulated browser) render each screen in
+  Vitest and click through it the way a foster would. Each screen's acceptance criteria are
+  therefore checked automatically, not only by hand. Next.js's router is replaced with a fake in
+  tests (`app/src/test/`).
 
 ## Approach
 
@@ -38,7 +42,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | # | Task | Story / AC | Files | How to check it | Status |
 |---|---|---|---|---|---|
 | 0 | Set up Next.js (TypeScript, Tailwind, App Router, `src/`) in `app/`. Add Vitest, an `npm test` script, and one trivial test. | Setup | `app/package.json`, `vitest.config.ts` | `npm run dev` shows the starter page. `npm test` passes. | Done |
-| 1 | `Dog` and `HomeAnswers` types. The 8 sample dogs from mockup 3, with missing details filled in so every Good / Not good / Unknown value appears. | S1, S2, S3 (data) | `src/lib/types.ts`, `src/lib/sampleDogs.ts` + test | A test checks that every allowed value appears at least once. | Built, to check |
+| 1 | `Dog` and `HomeAnswers` types. The 8 sample dogs from mockup 3, with missing details filled in so every Good / Not good / Unknown value appears. | S1, S2, S3 (data) | `src/lib/types.ts`, `src/lib/sampleDogs.ts` + test | A test checks that every allowed value appears at least once. | Done |
 | 2 | Dog store: `loadDogs()` (adds the sample dogs on the first run; fails on bad data or `?fail=1`) and `saveDog()` (creates the id, sets `lastUpdated` to today). | S1-AC1, S1-AC3, S3-AC12 | `src/lib/dogStore.ts` + test | Tests pass. | |
 | 3 | `matchDogs(dogs, answers)`: the dogs that fit, with their labels, and the hidden dogs, with their reasons. | S3-AC1, AC2, AC3, AC4, AC7, AC8, AC11 | `src/lib/match.ts` + test | Has cats + apartment + Medium gives the mockup's result: 4 fit (Daisy, Moose, Toby, Biscuit), 4 hidden, with reasons. | |
 | 4 | Home answers store: `loadAnswers`, `saveAnswers`, `clearAnswers`. All-skipped answers still count as answered. | S3-AC6, AC10 | `src/lib/homeStore.ts` + test | Tests pass. | |
@@ -58,6 +62,43 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 
 Estimate: 5 to 7 hours. Tasks 0 to 5 are rules and tests, 6 to 13 are the S2 and S3 screens,
 and 14 to 15 are S1. S1 comes last because the sample dogs already supply its data.
+
+## Acceptance criteria checklist
+
+Ticked only when an automated test for the criterion passes (`npm test` in `app/`) **and** it
+has been seen working in the running app. The wording is shortened. The full criteria are in
+[user-stories.md](user-stories.md).
+
+**S1, record a dog's fit details**
+- [ ] S1-AC1: saving a dog with all three fit fields saves it and shows it in the dog list (Task 15)
+- [ ] S1-AC2: if any of the three is blank, the dog isn't saved and "Choose an option for every field. Pick Unknown if you're not sure." shows (Task 15)
+- [ ] S1-AC3: changing a dog's details records today's date as "Last updated" (Tasks 2, 15)
+- [ ] S1-AC4: with Staff mode off, no add or edit controls show (Task 14)
+
+**S2, see whether a dog fits my home**
+- [ ] S2-AC1: the profile shows energy level, cat compatibility, and space needs, each with its own label (Task 6)
+- [ ] S2-AC2: an Unknown detail shows "Unknown, ask the shelter", never a blank (Task 6)
+- [ ] S2-AC3: the profile shows the "Last updated" date (Task 6)
+
+**S3, show only dogs that fit my home**
+- [ ] AC1: "I have cats" hides dogs marked Not good with cats (Tasks 3, 10)
+- [ ] AC2: "I have cats" keeps dogs with Unknown cat compatibility, labelled "Cat compatibility unknown" (Tasks 3, 10)
+- [ ] AC3: "I live in an apartment" hides dogs that need a house or yard (Tasks 3, 10)
+- [ ] AC4: an exercise level hides dogs with a higher energy level (Tasks 3, 10)
+- [ ] AC5: no matches shows "No dogs match your home right now. Try changing your answers.", not an empty list (Tasks 5, 10)
+- [ ] AC6: clearing answers shows every dog again (Task 13)
+- [ ] AC7: "I live in an apartment" keeps dogs with Unknown space needs, labelled "Space needs unknown" (Tasks 3, 10)
+- [ ] AC8: a skipped question doesn't filter anything (Tasks 3, 8)
+- [ ] AC9: with no saved answers, the three questions show first, one at a time, each with a reason (Tasks 8, 9)
+- [ ] AC10: answers are remembered on the next visit and shown in a "My home" bar above the list (Tasks 4, 9, 10)
+- [ ] AC11: each hidden dog is listed with the answer or answers that hid it (Tasks 3, 11)
+- [ ] AC12: if the dog list fails to load, an error message and a Try again button show (Tasks 2, 5, 7)
+- [ ] AC13: with no dogs at all, "No dogs need a foster right now. Check back soon." shows instead of the no-matches message (Tasks 5, 7)
+- [ ] AC14: clearing shows "Answers cleared. Undo" for a few seconds, and Undo restores the answers (Task 13)
+
+**Design fixes (Nielsen #3, from decision.md)**
+- [ ] Tapping a "My home" chip opens just that question (Task 12)
+- [ ] Clear is its own button, separate from Edit (Task 13)
 
 ## How each task is checked
 
