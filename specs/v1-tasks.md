@@ -58,7 +58,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 14 | Staff mode switch, saved in the browser and labelled "demo only, not secure". Add and edit controls appear only when it's on. | S1-AC4 | `src/lib/staffMode.ts`, `src/components/StaffToggle.tsx` | Switch off: no Add or Edit buttons. Switch on: they appear. | Done |
 | 15 | Add / edit dog form. The three fit fields are required choices with no default. If any is blank: "Choose an option for every field. Pick Unknown if you're not sure." Saving sets Last updated. | S1-AC1, AC2, AC3 | `src/app/staff/dogs/...`, `src/components/DogForm.tsx`, `src/lib/validateDog.ts` + test | Save with cats blank: the message shows. Fill it in: the dog appears in the list with today's date. | Done |
 | 16 | End-to-end check: go through every S1 to S3 acceptance criterion in the running app, at phone width and laptop width. Fix anything that fails. | All | | Every acceptance criterion is ticked off and `npm test` passes. | Done |
-| 17 | Deploy to Vercel (root directory `app/`) and check the live URL. | Definition of done | | The live URL shows the questions on a first visit. | |
+| 17 | Deploy to Vercel (root directory `app/`) and check the live URL. | Definition of done | | The live URL shows the questions on a first visit. | Done: https://aforsmann-systems-d11d.vercel.app/ |
 
 Estimate: 5 to 7 hours. Tasks 0 to 5 are rules and tests, 6 to 13 are the S2 and S3 screens,
 and 14 to 15 are S1. S1 comes last because the sample dogs already supply its data.
