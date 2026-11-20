@@ -2,8 +2,13 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { DOGS_KEY } from "@/lib/dogStore";
+import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
+import type { HomeAnswers } from "@/lib/types";
 import { setSearch } from "@/test/navigation";
 import { DogListScreen } from "./DogListScreen";
+
+const catsFlatMedium: HomeAnswers = { hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" };
+const skippedAll: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
 
 const dogNames = () =>
   within(screen.getByRole("list", { name: "Dogs" }))
@@ -22,6 +27,7 @@ describe("S3: main dog list, loading states", () => {
   });
 
   it("loads the dogs when the foster taps Try again", async () => {
+    saveAnswers(skippedAll);
     setSearch("fail=1");
     render(<DogListScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
@@ -44,9 +50,52 @@ describe("S3: main dog list, loading states", () => {
   });
 
   it("lists dogs newest update first, each linking to its profile", async () => {
+    saveAnswers(skippedAll);
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(dogNames().slice(0, 4)).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
     expect(screen.getByRole("link", { name: /Daisy/ })).toHaveAttribute("href", "/dogs/daisy");
+  });
+});
+
+describe("S3: first visit and saved answers", () => {
+  // AC9
+  it("asks the three questions first when this browser has no saved answers", async () => {
+    render(<DogListScreen />);
+    expect(await screen.findByText("Question 1 of 3")).toBeInTheDocument();
+    expect(screen.getByText(/Some dogs chase or stress cats/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Dogs" })).not.toBeInTheDocument();
+  });
+
+  it("doesn't ask the questions when loading failed, even on a first visit", async () => {
+    setSearch("fail=1");
+    render(<DogListScreen />);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+  });
+
+  it("saves the answers and shows the matching dogs after the last question", async () => {
+    render(<DogListScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "Yes, I have cats" }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes, an apartment" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Medium/ }));
+    expect(loadAnswers()).toEqual(catsFlatMedium);
+    expect(dogNames()).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
+  });
+
+  // AC10
+  it("goes straight to the list on the next visit, using the saved answers", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByRole("list", { name: "Dogs" })).toBeInTheDocument();
+    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+    expect(dogNames()).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
+  });
+
+  it("goes straight to the list when every question was skipped", async () => {
+    localStorage.setItem(HOME_KEY, JSON.stringify(skippedAll));
+    render(<DogListScreen />);
+    expect(await screen.findByRole("list", { name: "Dogs" })).toBeInTheDocument();
+    expect(dogNames()).toHaveLength(8);
   });
 });

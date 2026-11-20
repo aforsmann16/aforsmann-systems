@@ -1,21 +1,32 @@
 "use client";
-// The main screen (mockup 3). Its states follow design/flow.md.
+// The main screen (mockup 3). Which state it shows is decided by pickListState, following
+// design/flow.md: load error -> no dogs -> first-visit questions -> no matches -> list.
 import { useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
-import { tryLoadDogs, type DogsLoad } from "@/lib/listState";
-import { newestFirst } from "@/lib/match";
+import { loadAnswers, saveAnswers } from "@/lib/homeStore";
+import { pickListState, tryLoadDogs, type DogsLoad } from "@/lib/listState";
+import type { HomeAnswers } from "@/lib/types";
 import { DogRow } from "./DogRow";
+import { HomeQuestions } from "./HomeQuestions";
 import { LoadError } from "./LoadError";
 
 export function DogListScreen() {
-  // Dogs live in this browser's localStorage, which the server can't see. This renders the
-  // screen only in the browser; the server sends the <Suspense> "Loading dogs…" text instead.
-  use(browser("Dogs are saved in this browser's localStorage."));
+  // Dogs and answers live in this browser's localStorage, which the server can't see. This
+  // renders the screen only in the browser; the server sends the <Suspense> fallback instead.
+  use(browser("Dogs and home answers are saved in this browser's localStorage."));
 
   // ?fail=1 makes the first load fail on purpose, to show the error state (S3-AC12).
   const simulateFailure = useSearchParams().get("fail") === "1";
   const [load, setLoad] = useState<DogsLoad>(() => tryLoadDogs(simulateFailure));
+  const [answers, setAnswers] = useState<HomeAnswers | null>(() => loadAnswers()); // AC10
+
+  const state = pickListState(load, answers);
+
+  function finishQuestions(newAnswers: HomeAnswers) {
+    saveAnswers(newAnswers);
+    setAnswers(newAnswers);
+  }
 
   return (
     <>
@@ -24,12 +35,13 @@ export function DogListScreen() {
         <p className="text-sm opacity-85">Pine Hollow Animal Shelter</p>
       </header>
       <main className="flex-1">
-        {load.status === "error" && <LoadError onRetry={() => setLoad(tryLoadDogs())} />}
-        {load.status === "loaded" && load.dogs.length === 0 && <NoDogs />}
-        {load.status === "loaded" && load.dogs.length > 0 && (
+        {state.kind === "error" && <LoadError onRetry={() => setLoad(tryLoadDogs())} />}
+        {state.kind === "noDogs" && <NoDogs />}
+        {state.kind === "questions" && <HomeQuestions initial={null} onDone={finishQuestions} />}
+        {(state.kind === "list" || state.kind === "noMatches") && (
           <ul aria-label="Dogs">
-            {newestFirst(load.dogs).map((dog) => (
-              <DogRow key={dog.id} dog={dog} labels={[]} />
+            {state.result.fits.map(({ dog, labels }) => (
+              <DogRow key={dog.id} dog={dog} labels={labels} />
             ))}
           </ul>
         )}

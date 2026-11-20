@@ -50,7 +50,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 6 | Dog profile page: energy, cats, and space, each with its own label. Unknown shows "Unknown, ask the shelter". Shows "Last updated". | S2-AC1, AC2, AC3 | `src/app/dogs/[id]/page.tsx`, `src/lib/labels.ts` + test | Open Daisy: cats shows "Unknown, ask the shelter". | Done |
 | 7 | List screen, first pass: loads dogs, shows every dog as a row, the error message with Try again, and the "no dogs" message. | S3-AC12, AC13 | `src/app/page.tsx`, `src/components/DogRow.tsx` | `/?fail=1` shows the error, and Try again works. With no dogs, you see "No dogs need a foster right now. Check back soon." | Done |
 | 8 | Question screens: "Question N of 3", progress bar, the reason for asking, answer buttons, Skip, and Back (on 2 and 3). Finishing saves the answers and goes to the list. | S3-AC8, AC9 | `src/app/questions/page.tsx` | Walk through all three, try Back and Skip, and end up on the list. | Done |
-| 9 | First visit goes to the questions. A return visit uses the saved answers. | S3-AC9, AC10 | `src/app/page.tsx` | A private window shows the questions first. After answering, a reload goes straight to the list. | |
+| 9 | First visit goes to the questions. A return visit uses the saved answers. | S3-AC9, AC10 | `src/app/page.tsx` | A private window shows the questions first. After answering, a reload goes straight to the list. | Done |
 | 10 | Filtered list: "My home" bar chips, "N of M dogs fit", rows labelled "Cat compatibility unknown" or "Space needs unknown", and the no-matches message. | S3-AC1 to AC5, AC7, AC10 | `src/components/MyHomeBar.tsx`, `src/app/page.tsx` | Cats + apartment + Medium shows "4 of 8 dogs fit". Cats + apartment + Low shows the no-matches message. | |
 | 11 | "Why N dogs are hidden": each hidden dog and the answer or answers that hid it. Also shown on the no-matches screen. | S3-AC11 | `src/components/HiddenDogs.tsx` | Pepper lists three reasons. | |
 | 12 | Tapping a "My home" chip opens just that question with the saved answer selected (`?only=`). Tapping an empty bar starts at question 1. | S3 (Nielsen #3 fix) | `src/app/questions/page.tsx`, `MyHomeBar.tsx` | Tap "Apartment", change it, and come back with only that answer changed. | |
@@ -89,7 +89,7 @@ has been seen working in the running app. The wording is shortened. The full cri
 - [ ] AC6: clearing answers shows every dog again (Task 13)
 - [ ] AC7: "I live in an apartment" keeps dogs with Unknown space needs, labelled "Space needs unknown" (Tasks 3, 10)
 - [ ] AC8: a skipped question doesn't filter anything (Tasks 3, 8)
-- [ ] AC9: with no saved answers, the three questions show first, one at a time, each with a reason (Tasks 8, 9)
+- [x] AC9: with no saved answers, the three questions show first, one at a time, each with a reason (Tasks 8, 9)
 - [ ] AC10: answers are remembered on the next visit and shown in a "My home" bar above the list (Tasks 4, 9, 10)
 - [ ] AC11: each hidden dog is listed with the answer or answers that hid it (Tasks 3, 11)
 - [x] AC12: if the dog list fails to load, an error message and a Try again button show (Tasks 2, 5, 7)
