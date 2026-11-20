@@ -6,6 +6,7 @@ import { use, useState } from "react";
 import { browser } from "react-dom";
 import { DOGS_KEY, parseDogs } from "@/lib/dogStore";
 import { describeDetail, formatAgeLong, formatDate } from "@/lib/labels";
+import { useStaffMode } from "@/lib/staffMode";
 import { useStoredText } from "@/lib/storage";
 import type { Dog } from "@/lib/types";
 import { LoadError } from "./LoadError";
@@ -27,13 +28,22 @@ export function DogProfile({ id }: { id: string }) {
   // Always the latest saved dog, e.g. right after staff edit it (S1-AC3 date shows at once).
   const state = findDog(useStoredText(DOGS_KEY), id);
   const [, setAttempt] = useState(0); // Try again re-reads storage
+  const staff = useStaffMode(); // S1-AC4: edit control only for staff
 
   return (
     <>
-      <header className="bg-accent px-4 pb-3.5 pt-4 text-white">
+      <header className="flex items-center justify-between bg-accent px-4 pb-3.5 pt-4 text-white">
         <Link href="/" className="text-sm font-semibold opacity-90">
           ← All dogs
         </Link>
+        {staff && state.status === "found" && (
+          <Link
+            href={`/staff/dogs/${id}/edit`}
+            className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-accent"
+          >
+            Edit dog
+          </Link>
+        )}
       </header>
       <main className="flex-1 px-4 py-5">
         {state.status === "error" && <LoadError onRetry={() => setAttempt((n) => n + 1)} />}
