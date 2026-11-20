@@ -8,6 +8,7 @@ import { loadAnswers, saveAnswers } from "@/lib/homeStore";
 import { pickListState, tryLoadDogs, type DogsLoad } from "@/lib/listState";
 import type { HomeAnswers } from "@/lib/types";
 import { DogRow } from "./DogRow";
+import { HiddenDogs } from "./HiddenDogs";
 import { HomeQuestions } from "./HomeQuestions";
 import { LoadError } from "./LoadError";
 import { MyHomeBar } from "./MyHomeBar";
@@ -62,6 +63,8 @@ export function DogListScreen() {
                 No dogs match your home right now. Try changing your answers.
               </p>
             )}
+            {/* AC11. Opened automatically when nothing matches, since it's the useful part then. */}
+            <HiddenDogs hidden={state.result.hidden} open={state.kind === "noMatches"} />
           </>
         )}
       </main>

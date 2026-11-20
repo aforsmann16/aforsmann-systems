@@ -125,9 +125,9 @@ describe("S3: filtered list", () => {
   it("leaves out dogs the answers rule out", async () => {
     saveAnswers(catsFlatMedium);
     render(<DogListScreen />);
-    await screen.findByRole("list", { name: "Dogs" });
+    const list = await screen.findByRole("list", { name: "Dogs" });
     for (const name of ["Olive", "Juniper", "Pepper", "Rocket"]) {
-      expect(screen.queryByRole("link", { name: new RegExp(`^${name}`) })).not.toBeInTheDocument();
+      expect(within(list).queryByRole("link", { name: new RegExp(`^${name}`) })).not.toBeInTheDocument();
     }
   });
 
@@ -163,5 +163,40 @@ describe("S3: filtered list", () => {
       .toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Dogs" })).not.toBeInTheDocument();
     expect(screen.queryByText(/No dogs need a foster/)).not.toBeInTheDocument();
+  });
+});
+
+describe("S3: why dogs are hidden", () => {
+  // AC11
+  it("lists each hidden dog with the answer or answers that hid it", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByText("Why 4 dogs are hidden")).toBeInTheDocument();
+    const hidden = screen.getByRole("list", { name: "Hidden dogs" });
+    const pepper = within(hidden).getByRole("link", { name: "Pepper" }).closest("li")!;
+    expect(pepper).toHaveTextContent("Not good with cats (you have cats)");
+    expect(pepper).toHaveTextContent("Needs a house or yard (you live in an apartment)");
+    expect(pepper).toHaveTextContent("High energy (you can give Medium exercise)");
+    const olive = within(hidden).getByRole("link", { name: "Olive" }).closest("li")!;
+    expect(olive).toHaveTextContent("Not good with cats (you have cats)");
+    expect(olive).not.toHaveTextContent("energy");
+  });
+
+  it("is shown, already open, with the no-matches message", async () => {
+    saveAnswers({ hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
+    localStorage.setItem(DOGS_KEY, JSON.stringify([
+      { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
+        catCompatibility: "Not good with cats", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
+    ]));
+    render(<DogListScreen />);
+    const summary = await screen.findByText("Why 1 dog is hidden");
+    expect(summary.closest("details")).toHaveAttribute("open");
+  });
+
+  it("isn't shown when no dogs are hidden", async () => {
+    saveAnswers(skippedAll);
+    render(<DogListScreen />);
+    await screen.findByRole("list", { name: "Dogs" });
+    expect(screen.queryByText(/hidden/)).not.toBeInTheDocument();
   });
 });
