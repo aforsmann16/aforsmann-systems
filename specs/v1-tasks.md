@@ -56,7 +56,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 12 | Tapping a "My home" chip opens just that question with the saved answer selected (`?only=`). Tapping an empty bar starts at question 1. | S3 (Nielsen #3 fix) | `src/app/questions/page.tsx`, `MyHomeBar.tsx` | Tap "Apartment", change it, and come back with only that answer changed. | Done |
 | 13 | Clear as its own button. It shows every dog and "Answers cleared. Undo" for about 5 seconds. Undo puts the answers back. | S3-AC6, AC14 | `src/components/UndoToast.tsx`, `MyHomeBar.tsx` | Clear shows all 8 dogs. Undo brings back the chips and the filter. | Done |
 | 14 | Staff mode switch, saved in the browser and labelled "demo only, not secure". Add and edit controls appear only when it's on. | S1-AC4 | `src/lib/staffMode.ts`, `src/components/StaffToggle.tsx` | Switch off: no Add or Edit buttons. Switch on: they appear. | Done |
-| 15 | Add / edit dog form. The three fit fields are required choices with no default. If any is blank: "Choose an option for every field. Pick Unknown if you're not sure." Saving sets Last updated. | S1-AC1, AC2, AC3 | `src/app/staff/dogs/...`, `src/components/DogForm.tsx`, `src/lib/validateDog.ts` + test | Save with cats blank: the message shows. Fill it in: the dog appears in the list with today's date. | |
+| 15 | Add / edit dog form. The three fit fields are required choices with no default. If any is blank: "Choose an option for every field. Pick Unknown if you're not sure." Saving sets Last updated. | S1-AC1, AC2, AC3 | `src/app/staff/dogs/...`, `src/components/DogForm.tsx`, `src/lib/validateDog.ts` + test | Save with cats blank: the message shows. Fill it in: the dog appears in the list with today's date. | Done |
 | 16 | End-to-end check: go through every S1 to S3 acceptance criterion in the running app, at phone width and laptop width. Fix anything that fails. | All | | Every acceptance criterion is ticked off and `npm test` passes. | |
 | 17 | Deploy to Vercel (root directory `app/`) and check the live URL. | Definition of done | | The live URL shows the questions on a first visit. | |
 
@@ -70,9 +70,9 @@ has been seen working in the running app. The wording is shortened. The full cri
 [user-stories.md](user-stories.md).
 
 **S1, record a dog's fit details**
-- [ ] S1-AC1: saving a dog with all three fit fields saves it and shows it in the dog list (Task 15)
-- [ ] S1-AC2: if any of the three is blank, the dog isn't saved and "Choose an option for every field. Pick Unknown if you're not sure." shows (Task 15)
-- [ ] S1-AC3: changing a dog's details records today's date as "Last updated" (Tasks 2, 15)
+- [x] S1-AC1: saving a dog with all three fit fields saves it and shows it in the dog list (Task 15)
+- [x] S1-AC2: if any of the three is blank, the dog isn't saved and "Choose an option for every field. Pick Unknown if you're not sure." shows (Task 15)
+- [x] S1-AC3: changing a dog's details records today's date as "Last updated" (Tasks 2, 15)
 - [x] S1-AC4: with Staff mode off, no add or edit controls show (Task 14)
 
 **S2, see whether a dog fits my home**
