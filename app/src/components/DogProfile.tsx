@@ -2,27 +2,28 @@
 // S2: a dog's profile. Shows the three fit details, each with its own label (AC1), never blank
 // when Unknown (AC2), and the Last updated date (AC3).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useState } from "react";
+import { browser } from "react-dom";
 import { getDog } from "@/lib/dogStore";
 import { describeDetail, formatAgeLong, formatDate } from "@/lib/labels";
 import type { Dog } from "@/lib/types";
 import { LoadError } from "./LoadError";
 
-type State = { status: "loading" } | { status: "error" } | { status: "notFound" } | { status: "found"; dog: Dog };
+type State = { status: "error" } | { status: "notFound" } | { status: "found"; dog: Dog };
+
+function readDog(id: string): State {
+  try {
+    const dog = getDog(id);
+    return dog ? { status: "found", dog } : { status: "notFound" };
+  } catch {
+    return { status: "error" };
+  }
+}
 
 export function DogProfile({ id }: { id: string }) {
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  // localStorage only exists in the browser, so the dog is read after the page appears.
-  useEffect(() => {
-    try {
-      const dog = getDog(id);
-      setState(dog ? { status: "found", dog } : { status: "notFound" });
-    } catch {
-      setState({ status: "error" });
-    }
-  }, [id, attempt]);
+  // Dogs live in this browser's localStorage, so this screen renders only in the browser.
+  use(browser("Dogs are saved in this browser's localStorage."));
+  const [state, setState] = useState<State>(() => readDog(id));
 
   return (
     <>
@@ -32,8 +33,7 @@ export function DogProfile({ id }: { id: string }) {
         </Link>
       </header>
       <main className="flex-1 px-4 py-5">
-        {state.status === "loading" && <p className="text-muted">Loading…</p>}
-        {state.status === "error" && <LoadError onRetry={() => setAttempt((n) => n + 1)} />}
+        {state.status === "error" && <LoadError onRetry={() => setState(readDog(id))} />}
         {state.status === "notFound" && <p>We couldn&apos;t find that dog. It may have been removed.</p>}
         {state.status === "found" && <ProfileDetails dog={state.dog} />}
       </main>
