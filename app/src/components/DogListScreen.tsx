@@ -2,17 +2,19 @@
 // The main screen (mockup 3). Which state it shows is decided by pickListState, following
 // design/flow.md: load error -> no dogs -> first-visit questions -> no matches -> list.
 import { useSearchParams } from "next/navigation";
-import { use, useState } from "react";
+import { use, useCallback, useState } from "react";
 import { browser } from "react-dom";
 import { DOGS_KEY } from "@/lib/dogStore";
-import { HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
+import { clearAnswers, HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
 import { dogsLoadFrom, pickListState, type DogsLoad } from "@/lib/listState";
 import { useStoredText } from "@/lib/storage";
+import type { HomeAnswers } from "@/lib/types";
 import { DogRow } from "./DogRow";
 import { HiddenDogs } from "./HiddenDogs";
 import { HomeQuestions } from "./HomeQuestions";
 import { LoadError } from "./LoadError";
 import { MyHomeBar } from "./MyHomeBar";
+import { UndoToast } from "./UndoToast";
 
 export function DogListScreen() {
   // Dogs and answers live in this browser's localStorage, which the server can't see. This
@@ -29,7 +31,26 @@ export function DogListScreen() {
   const [, setAttempt] = useState(0);
 
   const load: DogsLoad = failOnPurpose ? { status: "error" } : dogsLoadFrom(rawDogs);
-  const state = pickListState(load, answers);
+  // After Clear: show every dog (not the questions) and offer Undo for a few seconds.
+  const [justCleared, setJustCleared] = useState(false);
+  const [undoable, setUndoable] = useState<HomeAnswers | null>(null);
+  const hideUndo = useCallback(() => setUndoable(null), []);
+
+  const state = pickListState(load, answers, { justCleared });
+
+  // S3-AC6: clearing forgets the answers and shows every dog again.
+  function clear() {
+    if (!answers) return;
+    setUndoable(answers);
+    setJustCleared(true);
+    clearAnswers();
+  }
+
+  // S3-AC14: Undo puts the same answers back (the list re-filters because storage changed).
+  function undo() {
+    if (undoable) saveAnswers(undoable);
+    setUndoable(null);
+  }
 
   function retry() {
     setFailOnPurpose(false);
@@ -48,7 +69,7 @@ export function DogListScreen() {
         {state.kind === "questions" && <HomeQuestions initial={null} onDone={saveAnswers} />}
         {(state.kind === "list" || state.kind === "noMatches") && (
           <>
-            <MyHomeBar answers={answers} />
+            <MyHomeBar answers={answers} onClear={clear} />
             {state.kind === "list" ? (
               <>
                 <p className="px-4 pb-1 pt-3 text-sm text-muted">
@@ -74,6 +95,7 @@ export function DogListScreen() {
           </>
         )}
       </main>
+      {undoable && <UndoToast onUndo={undo} onTimeout={hideUndo} />}
     </>
   );
 }

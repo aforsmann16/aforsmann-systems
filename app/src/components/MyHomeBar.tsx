@@ -3,7 +3,9 @@ import Link from "next/link";
 import { chipText, QUESTIONS } from "@/lib/questions";
 import type { HomeAnswers } from "@/lib/types";
 
-export function MyHomeBar({ answers }: { answers: HomeAnswers | null }) {
+type Props = { answers: HomeAnswers | null; onClear: () => void };
+
+export function MyHomeBar({ answers, onClear }: Props) {
   return (
     <section aria-labelledby="my-home-heading" className="border-b border-line bg-soft px-4 py-3">
       <div className="flex items-center justify-between">
@@ -11,9 +13,19 @@ export function MyHomeBar({ answers }: { answers: HomeAnswers | null }) {
           My home
         </h2>
         {answers && (
-          <Link href="/questions" className="text-sm font-semibold text-accent">
-            Edit
-          </Link>
+          // Nielsen #3 fix (decision.md): Clear is its own button, apart from Edit.
+          <div className="flex items-center gap-2">
+            <Link href="/questions" className="rounded-lg px-2 py-1 text-sm font-semibold text-accent">
+              Edit
+            </Link>
+            <button
+              type="button"
+              onClick={onClear}
+              className="rounded-lg border border-line bg-white px-2.5 py-1 text-sm font-semibold text-ink"
+            >
+              Clear
+            </button>
+          </div>
         )}
       </div>
 

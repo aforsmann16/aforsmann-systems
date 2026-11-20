@@ -1,6 +1,6 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DOGS_KEY } from "@/lib/dogStore";
 import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
 import type { HomeAnswers } from "@/lib/types";
@@ -225,5 +225,56 @@ describe("staying in sync with saved data", () => {
 
     expect(screen.getByText("🏠 House")).toBeInTheDocument();
     expect(screen.getByText("5 of 8 dogs fit.")).toBeInTheDocument(); // Juniper now fits
+  });
+});
+
+describe("S3: Clear and Undo", () => {
+  // Design fix: Clear is its own button, separate from Edit.
+  it("has Clear as its own button next to the Edit link", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByRole("button", { name: "Clear" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Edit" })).toBeInTheDocument();
+  });
+
+  // AC6
+  it("shows every dog again and empties the My home bar when the foster clears", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "Clear" }));
+    expect(screen.getByText("8 of 8 dogs fit.")).toBeInTheDocument();
+    expect(dogNames()).toHaveLength(8);
+    expect(screen.queryByText("🐈 Has cats")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Tell us about your home/ })).toHaveAttribute("href", "/questions");
+    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+    expect(loadAnswers()).toBeNull();
+  });
+
+  // AC14
+  it("shows 'Answers cleared. Undo', and Undo restores the answers and the filter", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "Clear" }));
+    const toast = screen.getByRole("status");
+    expect(toast).toHaveTextContent("Answers cleared.");
+
+    await userEvent.click(within(toast).getByRole("button", { name: "Undo" }));
+    expect(loadAnswers()).toEqual(catsFlatMedium);
+    expect(screen.getByText("🐈 Has cats")).toBeInTheDocument();
+    expect(screen.getByText("4 of 8 dogs fit.")).toBeInTheDocument();
+    expect(screen.queryByText("Answers cleared.")).not.toBeInTheDocument();
+  });
+
+  it("hides the Undo message after a few seconds", async () => {
+    saveAnswers(catsFlatMedium);
+    vi.useFakeTimers();
+    render(<DogListScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByText("Answers cleared.")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(4900));
+    expect(screen.getByText("Answers cleared.")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByText("Answers cleared.")).not.toBeInTheDocument();
+    expect(loadAnswers()).toBeNull(); // still cleared
   });
 });
