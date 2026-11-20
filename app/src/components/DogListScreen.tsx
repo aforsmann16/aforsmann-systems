@@ -10,6 +10,7 @@ import type { HomeAnswers } from "@/lib/types";
 import { DogRow } from "./DogRow";
 import { HomeQuestions } from "./HomeQuestions";
 import { LoadError } from "./LoadError";
+import { MyHomeBar } from "./MyHomeBar";
 
 export function DogListScreen() {
   // Dogs and answers live in this browser's localStorage, which the server can't see. This
@@ -39,11 +40,29 @@ export function DogListScreen() {
         {state.kind === "noDogs" && <NoDogs />}
         {state.kind === "questions" && <HomeQuestions initial={null} onDone={finishQuestions} />}
         {(state.kind === "list" || state.kind === "noMatches") && (
-          <ul aria-label="Dogs">
-            {state.result.fits.map(({ dog, labels }) => (
-              <DogRow key={dog.id} dog={dog} labels={labels} />
-            ))}
-          </ul>
+          <>
+            <MyHomeBar answers={answers} />
+            {state.kind === "list" ? (
+              <>
+                <p className="px-4 pb-1 pt-3 text-sm text-muted">
+                  <strong className="text-ink">
+                    {state.result.fits.length} of {state.total} dogs fit.
+                  </strong>{" "}
+                  Newest updates first.
+                </p>
+                <ul aria-label="Dogs">
+                  {state.result.fits.map(({ dog, labels }) => (
+                    <DogRow key={dog.id} dog={dog} labels={labels} />
+                  ))}
+                </ul>
+              </>
+            ) : (
+              // S3-AC5: a message instead of an empty list. Different from "no dogs" (AC13).
+              <p role="status" className="px-4 py-8 text-center">
+                No dogs match your home right now. Try changing your answers.
+              </p>
+            )}
+          </>
         )}
       </main>
     </>

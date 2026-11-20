@@ -49,6 +49,21 @@ export const QUESTIONS: Question[] = [
 
 export const ALL_SKIPPED: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
 
+/** The text of each "My home" chip (mockup 3), e.g. "🐈 Has cats". */
+export function chipText(key: keyof HomeAnswers, value: string): string {
+  if (value === "Skipped") {
+    return { hasCats: "Cats", livesInApartment: "Home", maxExercise: "Exercise" }[key] + ": not answered";
+  }
+  switch (key) {
+    case "hasCats":
+      return value === "Yes" ? "🐈 Has cats" : "🐈 No cats";
+    case "livesInApartment":
+      return value === "Yes" ? "🏢 Apartment" : "🏠 House";
+    case "maxExercise":
+      return `🚶 ${value} exercise`;
+  }
+}
+
 /** Turns ?only=… from the URL into a question id, ignoring anything unexpected. */
 export function parseQuestionId(value: string | null): QuestionId | undefined {
   return QUESTIONS.find((q) => q.id === value)?.id;

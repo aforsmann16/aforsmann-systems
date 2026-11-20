@@ -99,3 +99,69 @@ describe("S3: first visit and saved answers", () => {
     expect(dogNames()).toHaveLength(8);
   });
 });
+
+describe("S3: filtered list", () => {
+  const rowFor = (name: string) => screen.getByRole("link", { name: new RegExp(`^${name}`) });
+
+  // AC10
+  it("shows the saved answers in a 'My home' bar above the list", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    const bar = await screen.findByRole("region", { name: "My home" });
+    expect(bar).toHaveTextContent("🐈 Has cats");
+    expect(bar).toHaveTextContent("🏢 Apartment");
+    expect(bar).toHaveTextContent("🚶 Medium exercise");
+    expect(bar.compareDocumentPosition(screen.getByRole("list", { name: "Dogs" })))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("shows how many dogs fit out of all dogs", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByText("4 of 8 dogs fit.")).toBeInTheDocument();
+  });
+
+  // AC1, AC3, AC4 together
+  it("leaves out dogs the answers rule out", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    await screen.findByRole("list", { name: "Dogs" });
+    for (const name of ["Olive", "Juniper", "Pepper", "Rocket"]) {
+      expect(screen.queryByRole("link", { name: new RegExp(`^${name}`) })).not.toBeInTheDocument();
+    }
+  });
+
+  // AC2, AC7
+  it("labels kept dogs whose cat or space details are Unknown", async () => {
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    await screen.findByRole("list", { name: "Dogs" });
+    expect(rowFor("Daisy")).toHaveTextContent("Cat compatibility unknown");
+    expect(rowFor("Toby")).toHaveTextContent("Space needs unknown");
+    expect(rowFor("Moose")).not.toHaveTextContent("unknown");
+  });
+
+  // AC8
+  it("shows skipped answers as not answered and doesn't filter on them", async () => {
+    saveAnswers({ hasCats: "Skipped", livesInApartment: "Yes", maxExercise: "Skipped" });
+    render(<DogListScreen />);
+    const bar = await screen.findByRole("region", { name: "My home" });
+    expect(bar).toHaveTextContent("Cats: not answered");
+    expect(screen.getByText("5 of 8 dogs fit.")).toBeInTheDocument();
+    expect(rowFor("Olive")).toBeInTheDocument(); // not good with cats, but cats was skipped
+  });
+
+  // AC5
+  it("shows the no-matches message, not an empty list, when nothing fits", async () => {
+    localStorage.setItem(DOGS_KEY, JSON.stringify([
+      { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
+        catCompatibility: "Not good with cats", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
+    ]));
+    saveAnswers(catsFlatMedium);
+    render(<DogListScreen />);
+    expect(await screen.findByText("No dogs match your home right now. Try changing your answers."))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Dogs" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/No dogs need a foster/)).not.toBeInTheDocument();
+  });
+});
