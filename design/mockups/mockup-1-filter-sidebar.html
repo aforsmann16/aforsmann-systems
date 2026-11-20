@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 1: Filter Sidebar</title>
+<style>
+  :root { --ink:#1f2933; --muted:#616e7c; --line:#d9dee4; --bg:#f6f7f9; --card:#fff; --accent:#2f6f5e; --warn:#8a5a00; --warnbg:#fff4dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  .banner { background:#333; color:#fff; font-size:13px; padding:6px 16px; }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:20px; margin:0; }
+  header span { color:var(--muted); font-size:14px; }
+  .layout { display:grid; grid-template-columns:280px 1fr; gap:24px; padding:24px; max-width:1200px; margin:0 auto; }
+  aside { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; align-self:start; position:sticky; top:16px; }
+  aside h2 { font-size:16px; margin:0 0 4px; }
+  aside p.hint { color:var(--muted); font-size:13px; margin:0 0 16px; }
+  fieldset { border:0; padding:0; margin:0 0 18px; }
+  legend { font-weight:600; font-size:14px; margin-bottom:8px; }
+  label { display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:8px 0; font-size:14px; border-right:1px solid var(--line); }
+  .seg span:last-child { border-right:0; }
+  .seg .on { background:var(--accent); color:#fff; font-weight:600; }
+  button.clear { width:100%; padding:9px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:14px; cursor:pointer; }
+  .results-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .results-head h2 { margin:0; font-size:18px; }
+  .results-head span { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:16px; }
+  .dog { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .photo { height:140px; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--muted); background:repeating-linear-gradient(45deg,#eef1f4,#eef1f4 10px,#e6eaee 10px,#e6eaee 20px); }
+  .dog .body { padding:14px; }
+  .dog h3 { margin:0; font-size:17px; }
+  .dog .sub { color:var(--muted); font-size:13px; margin:2px 0 10px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:13px; margin:0 0 10px; }
+  dt { color:var(--muted); }
+  dd { margin:0; }
+  .flag { display:inline-block; background:var(--warnbg); color:var(--warn); font-size:12px; font-weight:600; padding:3px 8px; border-radius:20px; margin-bottom:8px; }
+  .updated { font-size:12px; color:var(--muted); }
+  .note { max-width:1200px; margin:0 auto 40px; padding:0 24px; }
+  .note div { background:#fff; border-left:4px solid var(--accent); padding:14px 18px; border-radius:6px; }
+  @media (max-width:760px) { .layout { grid-template-columns:1fr; padding:16px; } aside { position:static; } }
+</style>
+</head>
+<body>
+<div class="banner">Throwaway mockup 1 of 3: filter sidebar and grid. Static, nothing is clickable.</div>
+<header>
+  <h1>Foster Match</h1>
+  <span>Pine Hollow Animal Shelter · 8 dogs need a foster</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <h2>About your home</h2>
+    <p class="hint">Answer any of these. The list updates as you go.</p>
+    <fieldset>
+      <legend>Pets at home</legend>
+      <label><input type="checkbox" checked> I have cats</label>
+    </fieldset>
+    <fieldset>
+      <legend>Where you live</legend>
+      <label><input type="checkbox" checked> I live in an apartment</label>
+    </fieldset>
+    <fieldset>
+      <legend>Most exercise you can give each day</legend>
+      <div class="seg"><span>Low</span><span class="on">Medium</span><span>High</span></div>
+    </fieldset>
+    <button class="clear">Clear my answers</button>
+  </aside>
+
+  <main>
+    <div class="results-head">
+      <h2>4 dogs fit your home</h2>
+      <span>4 hidden by your answers</span>
+    </div>
+    <div class="grid">
+      <article class="dog">
+        <div class="photo">Photo: Biscuit</div>
+        <div class="body">
+          <h3>Biscuit</h3>
+          <div class="sub">Beagle mix · 3 years · Male</div>
+          <dl><dt>Energy</dt><dd>Medium</dd><dt>Cats</dt><dd>Good with cats</dd><dt>Space</dt><dd>Fine in an apartment</dd></dl>
+          <div class="updated">Last updated Nov 12, 2026</div>
+        </div>
+      </article>
+      <article class="dog">
+        <div class="photo">Photo: Moose</div>
+        <div class="body">
+          <h3>Moose</h3>
+          <div class="sub">Labrador mix · 6 years · Male</div>
+          <dl><dt>Energy</dt><dd>Low</dd><dt>Cats</dt><dd>Good with cats</dd><dt>Space</dt><dd>Fine in an apartment</dd></dl>
+          <div class="updated">Last updated Nov 15, 2026</div>
+        </div>
+      </article>
+      <article class="dog">
+        <div class="photo">Photo: Daisy</div>
+        <div class="body">
+          <span class="flag">Cat compatibility unknown</span>
+          <h3>Daisy</h3>
+          <div class="sub">Chihuahua mix · 9 years · Female</div>
+          <dl><dt>Energy</dt><dd>Low</dd><dt>Cats</dt><dd>Unknown, ask the shelter</dd><dt>Space</dt><dd>Fine in an apartment</dd></dl>
+          <div class="updated">Last updated Nov 17, 2026</div>
+        </div>
+      </article>
+      <article class="dog">
+        <div class="photo">Photo: Toby</div>
+        <div class="body">
+          <span class="flag">Space needs unknown</span>
+          <h3>Toby</h3>
+          <div class="sub">Corgi mix · 2 years · Male</div>
+          <dl><dt>Energy</dt><dd>Medium</dd><dt>Cats</dt><dd>Good with cats</dd><dt>Space</dt><dd>Unknown, ask the shelter</dd></dl>
+          <div class="updated">Last updated Nov 14, 2026</div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<section class="note">
+  <div>
+    <strong>What this assumes about the user:</strong>
+    The foster is browsing on a laptop and is comfortable looking over a whole page of dogs and filters at once, like on a shopping site.
+    They already know their home well enough to answer without explanation, and they want to try different answers to see how the list changes.
+  </div>
+</section>
+</body>
+</html>

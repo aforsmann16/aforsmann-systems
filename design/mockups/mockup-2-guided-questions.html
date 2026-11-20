@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 2: Guided Questions</title>
+<style>
+  :root { --ink:#22223b; --muted:#6b6b80; --line:#dcdce6; --bg:#fbf8f3; --card:#fff; --accent:#5b3f8c; --warn:#8a5a00; --warnbg:#fff4dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); }
+  .banner { background:#333; color:#fff; font:13px system-ui, sans-serif; padding:6px 16px; }
+  .how { max-width:560px; margin:16px auto 0; padding:0 16px; font:13px system-ui, sans-serif; color:var(--muted); }
+  .screen { display:none; max-width:560px; margin:24px auto; padding:0 16px; }
+  .screen:target { display:block; }
+  /* show step 1 when no step is selected yet */
+  body:not(:has(.screen:target)) #step1 { display:block; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px 28px; }
+  .progress { font:600 13px system-ui, sans-serif; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px; }
+  .bar { height:6px; background:#ece8f4; border-radius:3px; margin-bottom:24px; }
+  .bar i { display:block; height:100%; background:var(--accent); border-radius:3px; }
+  h2 { font-size:26px; margin:0 0 8px; font-weight:normal; }
+  .why { font:15px/1.5 system-ui, sans-serif; color:var(--muted); margin:0 0 22px; }
+  .choice { display:block; font:16px system-ui, sans-serif; padding:16px 18px; border:2px solid var(--line); border-radius:10px; margin-bottom:10px; color:var(--ink); text-decoration:none; }
+  .choice:hover { border-color:var(--accent); }
+  .choice small { display:block; color:var(--muted); font-size:13px; margin-top:3px; }
+  .skip { display:inline-block; margin-top:8px; font:14px system-ui, sans-serif; color:var(--muted); }
+  .back { font:14px system-ui, sans-serif; color:var(--accent); text-decoration:none; }
+  .summary { font:14px system-ui, sans-serif; background:#f3f0f9; border-radius:8px; padding:10px 14px; margin-bottom:18px; }
+  .summary a { color:var(--accent); }
+  .photo { height:220px; border-radius:10px; display:flex; align-items:center; justify-content:center; font:13px system-ui, sans-serif; color:var(--muted); background:repeating-linear-gradient(45deg,#f1eef6,#f1eef6 12px,#e9e4f1 12px,#e9e4f1 24px); margin-bottom:18px; }
+  .flag { display:inline-block; background:var(--warnbg); color:var(--warn); font:600 12px system-ui, sans-serif; padding:4px 10px; border-radius:20px; margin-bottom:10px; }
+  .facts { font:15px system-ui, sans-serif; list-style:none; padding:0; margin:16px 0; }
+  .facts li { padding:10px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  .facts li span:first-child { color:var(--muted); }
+  .updated { font:13px system-ui, sans-serif; color:var(--muted); margin-bottom:20px; }
+  .nav { display:flex; gap:10px; }
+  .btn { flex:1; text-align:center; font:600 15px system-ui, sans-serif; padding:13px; border-radius:10px; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.secondary { border:2px solid var(--line); color:var(--ink); }
+  .note { max-width:560px; margin:8px auto 40px; padding:0 16px; font:15px/1.5 system-ui, sans-serif; }
+  .note div { background:#fff; border-left:4px solid var(--accent); padding:14px 18px; border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="banner">Throwaway mockup 2 of 3: guided questions, then one dog at a time.</div>
+<p class="how">Click the answers to walk through the flow. This sample shows the answers: has cats, apartment, Medium exercise.</p>
+
+<!-- Step 1 -->
+<section class="screen" id="step1"><div class="panel">
+  <div class="progress">Question 1 of 3</div>
+  <div class="bar"><i style="width:33%"></i></div>
+  <h2>Do you have cats at home?</h2>
+  <p class="why">Some dogs chase or stress cats. We'll leave out dogs the shelter knows aren't safe with cats.</p>
+  <a class="choice" href="#step2">Yes, I have cats</a>
+  <a class="choice" href="#step2">No cats</a>
+  <a class="skip" href="#step2">Skip this question</a>
+</div></section>
+
+<!-- Step 2 -->
+<section class="screen" id="step2"><div class="panel">
+  <a class="back" href="#step1">← Back</a>
+  <div class="progress" style="margin-top:12px">Question 2 of 3</div>
+  <div class="bar"><i style="width:66%"></i></div>
+  <h2>Do you live in an apartment?</h2>
+  <p class="why">Some dogs need a house or a yard to be comfortable.</p>
+  <a class="choice" href="#step3">Yes, an apartment</a>
+  <a class="choice" href="#step3">No, a house</a>
+  <a class="skip" href="#step3">Skip this question</a>
+</div></section>
+
+<!-- Step 3 -->
+<section class="screen" id="step3"><div class="panel">
+  <a class="back" href="#step2">← Back</a>
+  <div class="progress" style="margin-top:12px">Question 3 of 3</div>
+  <div class="bar"><i style="width:100%"></i></div>
+  <h2>How much exercise can you give a dog each day?</h2>
+  <p class="why">Be honest. A dog with more energy than you can handle is the most common mismatch.</p>
+  <a class="choice" href="#dog1">Low<small>A short walk or two, about 20 minutes</small></a>
+  <a class="choice" href="#dog1">Medium<small>Walks and play, about an hour</small></a>
+  <a class="choice" href="#dog1">High<small>Runs, hikes, or two hours or more</small></a>
+  <a class="skip" href="#dog1">Skip this question</a>
+</div></section>
+
+<!-- Results: one dog at a time -->
+<section class="screen" id="dog1"><div class="panel">
+  <div class="summary">4 dogs fit your home: has cats · apartment · Medium exercise. <a href="#step1">Change answers</a> · <a href="#">Clear answers</a></div>
+  <div class="progress">Dog 1 of 4</div>
+  <div class="photo">Photo: Biscuit</div>
+  <h2>Biscuit</h2>
+  <p class="why" style="margin:0">Beagle mix · 3 years · Male</p>
+  <ul class="facts">
+    <li><span>Energy</span><span>Medium</span></li>
+    <li><span>Cats</span><span>Good with cats</span></li>
+    <li><span>Space</span><span>Fine in an apartment</span></li>
+  </ul>
+  <div class="updated">Last updated Nov 12, 2026</div>
+  <div class="nav"><a class="btn secondary" href="#step3">Back</a><a class="btn primary" href="#dog2">Next dog</a></div>
+</div></section>
+
+<section class="screen" id="dog2"><div class="panel">
+  <div class="summary">4 dogs fit your home: has cats · apartment · Medium exercise. <a href="#step1">Change answers</a> · <a href="#">Clear answers</a></div>
+  <div class="progress">Dog 2 of 4</div>
+  <div class="photo">Photo: Moose</div>
+  <h2>Moose</h2>
+  <p class="why" style="margin:0">Labrador mix · 6 years · Male</p>
+  <ul class="facts">
+    <li><span>Energy</span><span>Low</span></li>
+    <li><span>Cats</span><span>Good with cats</span></li>
+    <li><span>Space</span><span>Fine in an apartment</span></li>
+  </ul>
+  <div class="updated">Last updated Nov 15, 2026</div>
+  <div class="nav"><a class="btn secondary" href="#dog1">Previous</a><a class="btn primary" href="#dog3">Next dog</a></div>
+</div></section>
+
+<section class="screen" id="dog3"><div class="panel">
+  <div class="summary">4 dogs fit your home: has cats · apartment · Medium exercise. <a href="#step1">Change answers</a> · <a href="#">Clear answers</a></div>
+  <div class="progress">Dog 3 of 4</div>
+  <div class="photo">Photo: Daisy</div>
+  <span class="flag">Cat compatibility unknown</span>
+  <h2>Daisy</h2>
+  <p class="why" style="margin:0">Chihuahua mix · 9 years · Female</p>
+  <ul class="facts">
+    <li><span>Energy</span><span>Low</span></li>
+    <li><span>Cats</span><span>Unknown, ask the shelter</span></li>
+    <li><span>Space</span><span>Fine in an apartment</span></li>
+  </ul>
+  <div class="updated">Last updated Nov 17, 2026</div>
+  <div class="nav"><a class="btn secondary" href="#dog2">Previous</a><a class="btn primary" href="#dog4">Next dog</a></div>
+</div></section>
+
+<section class="screen" id="dog4"><div class="panel">
+  <div class="summary">4 dogs fit your home: has cats · apartment · Medium exercise. <a href="#step1">Change answers</a> · <a href="#">Clear answers</a></div>
+  <div class="progress">Dog 4 of 4</div>
+  <div class="photo">Photo: Toby</div>
+  <span class="flag">Space needs unknown</span>
+  <h2>Toby</h2>
+  <p class="why" style="margin:0">Corgi mix · 2 years · Male</p>
+  <ul class="facts">
+    <li><span>Energy</span><span>Medium</span></li>
+    <li><span>Cats</span><span>Good with cats</span></li>
+    <li><span>Space</span><span>Unknown, ask the shelter</span></li>
+  </ul>
+  <div class="updated">Last updated Nov 14, 2026</div>
+  <div class="nav"><a class="btn secondary" href="#dog3">Previous</a><a class="btn primary" href="#step1">Start over</a></div>
+</div></section>
+
+<section class="note">
+  <div>
+    <strong>What this assumes about the user:</strong>
+    The foster is new to fostering, like CD, and doesn't yet know which details about their home matter, so they need each question explained one at a time.
+    They would rather think carefully about one dog at a time than compare many dogs side by side.
+  </div>
+</section>
+</body>
+</html>
