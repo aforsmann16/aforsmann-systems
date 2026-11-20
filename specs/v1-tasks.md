@@ -47,7 +47,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 3 | `matchDogs(dogs, answers)`: the dogs that fit, with their labels, and the hidden dogs, with their reasons. | S3-AC1, AC2, AC3, AC4, AC7, AC8, AC11 | `src/lib/match.ts` + test | Has cats + apartment + Medium gives the mockup's result: 4 fit (Daisy, Moose, Toby, Biscuit), 4 hidden, with reasons. | Done |
 | 4 | Home answers store: `loadAnswers`, `saveAnswers`, `clearAnswers`. All-skipped answers still count as answered. | S3-AC6, AC10 | `src/lib/homeStore.ts` + test | Tests pass. | Done |
 | 5 | `pickListState()` decides which screen to show: loading, error, no dogs, questions, no matches, or the list. Load errors and "no dogs" are checked before the questions. | S3-AC5, AC9, AC12, AC13 | `src/lib/listState.ts` + test | Tests cover each state in flow.md's state table. | Done |
-| 6 | Dog profile page: energy, cats, and space, each with its own label. Unknown shows "Unknown, ask the shelter". Shows "Last updated". | S2-AC1, AC2, AC3 | `src/app/dogs/[id]/page.tsx`, `src/lib/labels.ts` + test | Open Daisy: cats shows "Unknown, ask the shelter". | |
+| 6 | Dog profile page: energy, cats, and space, each with its own label. Unknown shows "Unknown, ask the shelter". Shows "Last updated". | S2-AC1, AC2, AC3 | `src/app/dogs/[id]/page.tsx`, `src/lib/labels.ts` + test | Open Daisy: cats shows "Unknown, ask the shelter". | Done |
 | 7 | List screen, first pass: loads dogs, shows every dog as a row, the error message with Try again, and the "no dogs" message. | S3-AC12, AC13 | `src/app/page.tsx`, `src/components/DogRow.tsx` | `/?fail=1` shows the error, and Try again works. With no dogs, you see "No dogs need a foster right now. Check back soon." | |
 | 8 | Question screens: "Question N of 3", progress bar, the reason for asking, answer buttons, Skip, and Back (on 2 and 3). Finishing saves the answers and goes to the list. | S3-AC8, AC9 | `src/app/questions/page.tsx` | Walk through all three, try Back and Skip, and end up on the list. | |
 | 9 | First visit goes to the questions. A return visit uses the saved answers. | S3-AC9, AC10 | `src/app/page.tsx` | A private window shows the questions first. After answering, a reload goes straight to the list. | |
@@ -76,9 +76,9 @@ has been seen working in the running app. The wording is shortened. The full cri
 - [ ] S1-AC4: with Staff mode off, no add or edit controls show (Task 14)
 
 **S2, see whether a dog fits my home**
-- [ ] S2-AC1: the profile shows energy level, cat compatibility, and space needs, each with its own label (Task 6)
-- [ ] S2-AC2: an Unknown detail shows "Unknown, ask the shelter", never a blank (Task 6)
-- [ ] S2-AC3: the profile shows the "Last updated" date (Task 6)
+- [x] S2-AC1: the profile shows energy level, cat compatibility, and space needs, each with its own label (Task 6)
+- [x] S2-AC2: an Unknown detail shows "Unknown, ask the shelter", never a blank (Task 6)
+- [x] S2-AC3: the profile shows the "Last updated" date (Task 6)
 
 **S3, show only dogs that fit my home**
 - [ ] AC1: "I have cats" hides dogs marked Not good with cats (Tasks 3, 10)
