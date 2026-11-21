@@ -55,10 +55,6 @@ you can, and mark any guesses about why as **guesses**.
 | 1 | completed | | They could give the pets a medium amount of time |
 | 2 | completed | | They could give dogs walks |
 | 3 | completed | | They said 5 out of 8 dogs were a good fit for them |
-| 4 | Not recorded | | I don't remember this task and didn't take notes. |
-| 5 | Not recorded | | I don't remember this task and didn't take notes. |
-| 6 | Not recorded | | I don't remember this task and didn't take notes. |
-| 7 | Not recorded | | I don't remember this task and didn't take notes. |
 
 ## After-test questions
 
@@ -82,9 +78,7 @@ Rate each problem on Nielsen's severity scale: 0 = not a problem, 1 = cosmetic, 
 
 | # | Problem seen | Task | Severity (0–4) | Heuristic | Evidence (quote or action) | Proposed change |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 | The app was missing more specific questions | After-test, Q5 | 1 | None | "Could add more specific questions for a better match." | Added a children question (Task 18 in [v1-tasks.md](../specs/v1-tasks.md)) |
 
 ## What changes because of this test
 
-*Fill in once you've decided which findings to act on, and link any changes to `user-stories.md`
-or `v1-tasks.md`.*
