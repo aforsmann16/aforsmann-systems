@@ -1,6 +1,6 @@
 "use client";
 // The home questions (mockup 2): one per screen, each with a reason for asking (S3-AC9),
-// Skip on every question (S3-AC8), and Back on questions 2 and 3.
+// Skip on every question (S3-AC8), and Back on every question after the first.
 import { useState } from "react";
 import { ALL_SKIPPED, QUESTIONS, type QuestionId } from "@/lib/questions";
 import type { HomeAnswers } from "@/lib/types";
@@ -8,7 +8,7 @@ import type { HomeAnswers } from "@/lib/types";
 type Props = {
   /** Answers to show as already selected, e.g. when editing saved answers. */
   initial: HomeAnswers | null;
-  /** Ask just this one question (tapping a "My home" chip). Otherwise all three in order. */
+  /** Ask just this one question (tapping a "My home" chip). Otherwise all of them in order. */
   only?: QuestionId;
   onDone: (answers: HomeAnswers) => void;
   /** Where "Back" goes from the first (or only) question. Hidden if not given. */

@@ -4,7 +4,7 @@ import { SAMPLE_DOGS } from "./sampleDogs";
 
 const newDog: DogInput = {
   name: "Waffles", breed: "Poodle mix", ageYears: 4, sex: "Female",
-  energyLevel: "Medium", catCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
+  energyLevel: "Medium", catCompatibility: "Unknown", childCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
 };
 
 describe("loadDogs", () => {
@@ -74,5 +74,12 @@ describe("saveDog", () => {
 describe("toISODate", () => {
   it("uses the local calendar day with zero-padded month and day", () => {
     expect(toISODate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+
+  it("treats dogs saved before the children field existed as Unknown, instead of failing", () => {
+    const oldDaisy: Record<string, unknown> = { ...SAMPLE_DOGS[0] };
+    delete oldDaisy.childCompatibility;
+    localStorage.setItem(DOGS_KEY, JSON.stringify([oldDaisy]));
+    expect(loadDogs()).toEqual([{ ...SAMPLE_DOGS[0], childCompatibility: "Unknown" }]);
   });
 });

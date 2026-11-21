@@ -10,6 +10,8 @@ function tagsFor(dog: Dog, labels: FitLabel[]): Tag[] {
   const tags: Tag[] = [{ text: `${dog.energyLevel} energy`, tone: "ok" }];
   if (dog.catCompatibility === "Good with cats") tags.push({ text: "Good with cats", tone: "ok" });
   if (dog.catCompatibility === "Not good with cats") tags.push({ text: "Not good with cats", tone: "plain" });
+  if (dog.childCompatibility === "Good with children") tags.push({ text: "Good with kids", tone: "ok" });
+  if (dog.childCompatibility === "Not good with children") tags.push({ text: "Not good with kids", tone: "plain" });
   if (dog.spaceNeeds === "Fine in an apartment") tags.push({ text: "Apartment OK", tone: "ok" });
   if (dog.spaceNeeds === "Needs a house or yard") tags.push({ text: "Needs a house or yard", tone: "plain" });
   // S3-AC2 and AC7: Unknown details are labelled, not hidden.

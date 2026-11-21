@@ -1,9 +1,9 @@
 "use client";
-// S1: the add / edit dog form. The three fit fields are required choices with no default, so
+// S1: the add / edit dog form. The four fit fields are required choices with no default, so
 // staff must pick one (Unknown included) before the dog can be saved (S1-AC1, AC2).
 import { useState } from "react";
 import type { DogInput } from "@/lib/dogStore";
-import { CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS } from "@/lib/types";
+import { CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS } from "@/lib/types";
 import { validateDog, type DogDraft } from "@/lib/validateDog";
 
 type Props = {
@@ -46,13 +46,15 @@ export function DogForm({ initial, submitLabel, onSave, onCancel }: Props) {
 
       <div className="rounded-xl bg-soft px-3 py-3">
         <p className="mb-3 text-sm text-muted">
-          Fosters filter on these three. Pick <strong>Unknown</strong> if you&apos;re not sure.
+          Fosters filter on these four. Pick <strong>Unknown</strong> if you&apos;re not sure.
         </p>
         <div className="flex flex-col gap-4">
           <ChoiceGroup legend="Energy level" name="energyLevel" options={ENERGY_LEVELS}
             value={draft.energyLevel} onChange={set("energyLevel")} />
           <ChoiceGroup legend="Cat compatibility" name="catCompatibility" options={CAT_COMPATIBILITY}
             value={draft.catCompatibility} onChange={set("catCompatibility")} />
+          <ChoiceGroup legend="Child compatibility" name="childCompatibility" options={CHILD_COMPATIBILITY}
+            value={draft.childCompatibility} onChange={set("childCompatibility")} />
           <ChoiceGroup legend="Space needs" name="spaceNeeds" options={SPACE_NEEDS}
             value={draft.spaceNeeds} onChange={set("spaceNeeds")} />
         </div>

@@ -4,23 +4,23 @@ import { draftFromDog, EMPTY_DRAFT, FIT_FIELDS_MESSAGE, validateDog, type DogDra
 
 const complete: DogDraft = {
   name: " Waffles ", breed: "Poodle mix", ageYears: "4", sex: "Female",
-  energyLevel: "Medium", catCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
+  energyLevel: "Medium", catCompatibility: "Unknown", childCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
 };
 
 describe("validateDog", () => {
-  // S1-AC1: all three fit fields filled (Unknown is a valid choice) -> can be saved.
+  // S1-AC1: all four fit fields filled (Unknown is a valid choice) -> can be saved.
   it("accepts a complete dog and tidies the text", () => {
     expect(validateDog(complete)).toEqual({
       ok: true,
       dog: {
         name: "Waffles", breed: "Poodle mix", ageYears: 4, sex: "Female",
-        energyLevel: "Medium", catCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
+        energyLevel: "Medium", catCompatibility: "Unknown", childCompatibility: "Unknown", spaceNeeds: "Fine in an apartment",
       },
     });
   });
 
   // S1-AC2
-  it.each(["energyLevel", "catCompatibility", "spaceNeeds"] as const)(
+  it.each(["energyLevel", "catCompatibility", "childCompatibility", "spaceNeeds"] as const)(
     "refuses to save when %s is blank, with S1's message",
     (field) => {
       const result = validateDog({ ...complete, [field]: "" });
@@ -28,8 +28,8 @@ describe("validateDog", () => {
     },
   );
 
-  it("shows S1's message only once when all three are blank", () => {
-    const result = validateDog({ ...complete, energyLevel: "", catCompatibility: "", spaceNeeds: "" });
+  it("shows S1's message only once when all four are blank", () => {
+    const result = validateDog({ ...complete, energyLevel: "", catCompatibility: "", childCompatibility: "", spaceNeeds: "" });
     expect(result.ok === false && result.errors.filter((e) => e === FIT_FIELDS_MESSAGE)).toHaveLength(1);
   });
 

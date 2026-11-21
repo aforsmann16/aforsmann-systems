@@ -2,7 +2,7 @@
 // Each rule cites its acceptance criterion (AC numbers from design/flow.md).
 import { ENERGY_LEVELS, type Dog, type EnergyLevel, type HomeAnswers } from "./types";
 
-export type FitLabel = "Cat compatibility unknown" | "Space needs unknown";
+export type FitLabel = "Cat compatibility unknown" | "Child compatibility unknown" | "Space needs unknown";
 
 /** Why a dog was hidden: the dog's detail, and the foster's answer it clashed with. */
 export type HideReason = { detail: string; answer: string };
@@ -30,6 +30,15 @@ export function matchDogs(dogs: Dog[], answers: HomeAnswers | null): MatchResult
         reasons.push({ detail: "Not good with cats", answer: "you have cats" }); // AC1
       } else if (dog.catCompatibility === "Unknown") {
         labels.push("Cat compatibility unknown"); // AC2
+      }
+    }
+
+    // Added after usability test 1: the same rules as cats.
+    if (answers?.hasChildren === "Yes") {
+      if (dog.childCompatibility === "Not good with children") {
+        reasons.push({ detail: "Not good with children", answer: "you have children" });
+      } else if (dog.childCompatibility === "Unknown") {
+        labels.push("Child compatibility unknown");
       }
     }
 

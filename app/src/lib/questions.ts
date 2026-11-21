@@ -1,9 +1,10 @@
-// The three home questions and their reasons for asking, from
-// design/mockups/mockup-2-guided-questions.html (S3-AC9).
+// The home questions and their reasons for asking, from
+// design/mockups/mockup-2-guided-questions.html (S3-AC9). The children question was added
+// after usability test 1.
 import type { HomeAnswers } from "./types";
 
 /** Short names used in URLs, e.g. /questions?only=apartment */
-export type QuestionId = "cats" | "apartment" | "exercise";
+export type QuestionId = "cats" | "children" | "apartment" | "exercise";
 
 export type Question = {
   id: QuestionId;
@@ -22,6 +23,16 @@ export const QUESTIONS: Question[] = [
     options: [
       { value: "Yes", label: "Yes, I have cats" },
       { value: "No", label: "No cats" },
+    ],
+  },
+  {
+    id: "children",
+    key: "hasChildren",
+    title: "Do you have children at home?",
+    why: "Some dogs are nervous or rough around kids. We'll leave out dogs the shelter knows aren't safe with children.",
+    options: [
+      { value: "Yes", label: "Yes, I have children" },
+      { value: "No", label: "No children" },
     ],
   },
   {
@@ -47,16 +58,18 @@ export const QUESTIONS: Question[] = [
   },
 ];
 
-export const ALL_SKIPPED: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
+export const ALL_SKIPPED: HomeAnswers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
 
 /** The text of each "My home" chip (mockup 3), e.g. "🐈 Has cats". */
 export function chipText(key: keyof HomeAnswers, value: string): string {
   if (value === "Skipped") {
-    return { hasCats: "Cats", livesInApartment: "Home", maxExercise: "Exercise" }[key] + ": not answered";
+    return { hasCats: "Cats", hasChildren: "Children", livesInApartment: "Home", maxExercise: "Exercise" }[key] + ": not answered";
   }
   switch (key) {
     case "hasCats":
       return value === "Yes" ? "🐈 Has cats" : "🐈 No cats";
+    case "hasChildren":
+      return value === "Yes" ? "🧒 Has children" : "🧒 No children";
     case "livesInApartment":
       return value === "Yes" ? "🏢 Apartment" : "🏠 House";
     case "maxExercise":

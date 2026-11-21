@@ -7,7 +7,7 @@ import { DogListScreen } from "./DogListScreen";
 import { DogProfile } from "./DogProfile";
 import { StaffToggle } from "./StaffToggle";
 
-const skippedAll = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" } as const;
+const skippedAll = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" } as const;
 
 describe("S1-AC4: staff-only controls", () => {
   it("hides the Add control on the list when Staff mode is off", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_DOGS } from "./sampleDogs";
-import { CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS } from "./types";
+import { CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS } from "./types";
 
 // v1-spec.md, "Sample data": the eight dogs together cover every Good, Not good, and Unknown
 // value, so every S3 rule can be seen working.
@@ -19,6 +19,7 @@ describe("sample dogs", () => {
   it.each([
     ["energyLevel", ENERGY_LEVELS],
     ["catCompatibility", CAT_COMPATIBILITY],
+    ["childCompatibility", CHILD_COMPATIBILITY],
     ["spaceNeeds", SPACE_NEEDS],
     ["sex", SEXES],
   ] as const)("uses every allowed %s value at least once", (field, allowed) => {

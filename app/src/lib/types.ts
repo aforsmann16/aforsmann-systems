@@ -3,11 +3,13 @@
 
 export const ENERGY_LEVELS = ["Low", "Medium", "High"] as const;
 export const CAT_COMPATIBILITY = ["Good with cats", "Not good with cats", "Unknown"] as const;
+export const CHILD_COMPATIBILITY = ["Good with children", "Not good with children", "Unknown"] as const;
 export const SPACE_NEEDS = ["Fine in an apartment", "Needs a house or yard", "Unknown"] as const;
 export const SEXES = ["Male", "Female"] as const;
 
 export type EnergyLevel = (typeof ENERGY_LEVELS)[number];
 export type CatCompatibility = (typeof CAT_COMPATIBILITY)[number];
+export type ChildCompatibility = (typeof CHILD_COMPATIBILITY)[number];
 export type SpaceNeeds = (typeof SPACE_NEEDS)[number];
 export type Sex = (typeof SEXES)[number];
 
@@ -20,6 +22,8 @@ export type Dog = {
   sex: Sex;
   energyLevel: EnergyLevel;
   catCompatibility: CatCompatibility;
+  /** Added after usability test 1 (an assumption; see user-stories.md decisions). */
+  childCompatibility: ChildCompatibility;
   spaceNeeds: SpaceNeeds;
   /** Date of the last save, as "YYYY-MM-DD". Set by the system, never typed by staff. */
   lastUpdated: string;
@@ -34,6 +38,7 @@ export type MaxExercise = (typeof MAX_EXERCISE)[number];
 /** A foster's answers about their home (S3). One set per browser, saved in localStorage. */
 export type HomeAnswers = {
   hasCats: YesNoSkipped;
+  hasChildren: YesNoSkipped;
   livesInApartment: YesNoSkipped;
   maxExercise: MaxExercise;
 };

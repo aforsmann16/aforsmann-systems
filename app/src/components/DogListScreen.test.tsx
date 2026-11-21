@@ -7,8 +7,8 @@ import type { HomeAnswers } from "@/lib/types";
 import { setSearch } from "@/test/navigation";
 import { DogListScreen } from "./DogListScreen";
 
-const catsFlatMedium: HomeAnswers = { hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" };
-const skippedAll: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
+const catsFlatMedium: HomeAnswers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
+const skippedAll: HomeAnswers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
 
 const dogNames = () =>
   within(screen.getByRole("list", { name: "Dogs" }))
@@ -60,9 +60,9 @@ describe("S3: main dog list, loading states", () => {
 
 describe("S3: first visit and saved answers", () => {
   // AC9
-  it("asks the three questions first when this browser has no saved answers", async () => {
+  it("asks the four questions first when this browser has no saved answers", async () => {
     render(<DogListScreen />);
-    expect(await screen.findByText("Question 1 of 3")).toBeInTheDocument();
+    expect(await screen.findByText("Question 1 of 4")).toBeInTheDocument();
     expect(screen.getByText(/Some dogs chase or stress cats/)).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Dogs" })).not.toBeInTheDocument();
   });
@@ -71,12 +71,13 @@ describe("S3: first visit and saved answers", () => {
     setSearch("fail=1");
     render(<DogListScreen />);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+    expect(screen.queryByText("Question 1 of 4")).not.toBeInTheDocument();
   });
 
   it("saves the answers and shows the matching dogs after the last question", async () => {
     render(<DogListScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Yes, I have cats" }));
+    await userEvent.click(screen.getByRole("button", { name: "Skip this question" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, an apartment" }));
     await userEvent.click(screen.getByRole("button", { name: /^Medium/ }));
     expect(loadAnswers()).toEqual(catsFlatMedium);
@@ -88,7 +89,7 @@ describe("S3: first visit and saved answers", () => {
     saveAnswers(catsFlatMedium);
     render(<DogListScreen />);
     expect(await screen.findByRole("list", { name: "Dogs" })).toBeInTheDocument();
-    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+    expect(screen.queryByText("Question 1 of 4")).not.toBeInTheDocument();
     expect(dogNames()).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
   });
 
@@ -143,7 +144,7 @@ describe("S3: filtered list", () => {
 
   // AC8
   it("shows skipped answers as not answered and doesn't filter on them", async () => {
-    saveAnswers({ hasCats: "Skipped", livesInApartment: "Yes", maxExercise: "Skipped" });
+    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Skipped" });
     render(<DogListScreen />);
     const bar = await screen.findByRole("region", { name: "My home" });
     expect(bar).toHaveTextContent("Cats: not answered");
@@ -155,7 +156,7 @@ describe("S3: filtered list", () => {
   it("shows the no-matches message, not an empty list, when nothing fits", async () => {
     localStorage.setItem(DOGS_KEY, JSON.stringify([
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
-        catCompatibility: "Not good with cats", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
+        catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
     ]));
     saveAnswers(catsFlatMedium);
     render(<DogListScreen />);
@@ -183,10 +184,10 @@ describe("S3: why dogs are hidden", () => {
   });
 
   it("is shown, already open, with the no-matches message", async () => {
-    saveAnswers({ hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
+    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
     localStorage.setItem(DOGS_KEY, JSON.stringify([
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
-        catCompatibility: "Not good with cats", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
+        catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
     ]));
     render(<DogListScreen />);
     const summary = await screen.findByText("Why 1 dog is hidden");
@@ -246,7 +247,7 @@ describe("S3: Clear and Undo", () => {
     expect(dogNames()).toHaveLength(8);
     expect(screen.queryByText("🐈 Has cats")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Tell us about your home/ })).toHaveAttribute("href", "/questions");
-    expect(screen.queryByText("Question 1 of 3")).not.toBeInTheDocument();
+    expect(screen.queryByText("Question 1 of 4")).not.toBeInTheDocument();
     expect(loadAnswers()).toBeNull();
   });
 

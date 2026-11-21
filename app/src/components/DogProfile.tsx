@@ -1,5 +1,5 @@
 "use client";
-// S2: a dog's profile. Shows the three fit details, each with its own label (AC1), never blank
+// S2: a dog's profile. Shows the four fit details, each with its own label (AC1), never blank
 // when Unknown (AC2), and the Last updated date (AC3).
 import Link from "next/link";
 import { use, useState } from "react";
@@ -58,6 +58,7 @@ function ProfileDetails({ dog }: { dog: Dog }) {
   const facts = [
     { label: "Energy level", value: dog.energyLevel },
     { label: "Cats", value: describeDetail(dog.catCompatibility) },
+    { label: "Children", value: describeDetail(dog.childCompatibility) },
     { label: "Space", value: describeDetail(dog.spaceNeeds) },
   ];
   return (

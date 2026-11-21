@@ -31,14 +31,14 @@ describe("S1: add and edit a dog", () => {
   it("starts with no fit option chosen", () => {
     setStaffMode(true);
     render(<DogEditor />);
-    for (const group of ["Energy level", "Cat compatibility", "Space needs"]) {
+    for (const group of ["Energy level", "Cat compatibility", "Child compatibility", "Space needs"]) {
       const radios = screen.getByRole("group", { name: group }).querySelectorAll("input:checked");
       expect(radios).toHaveLength(0);
     }
   });
 
   // S1-AC2
-  it.each(["Energy level", "Cat compatibility", "Space needs"])(
+  it.each(["Energy level", "Cat compatibility", "Child compatibility", "Space needs"])(
     "doesn't save and shows S1's message when %s is left blank",
     async (blank) => {
       setStaffMode(true);
@@ -47,6 +47,7 @@ describe("S1: add and edit a dog", () => {
       await fillBasics(u);
       if (blank !== "Energy level") await pick(u, "Energy level", "Medium");
       if (blank !== "Cat compatibility") await pick(u, "Cat compatibility", "Unknown");
+      if (blank !== "Child compatibility") await pick(u, "Child compatibility", "Unknown");
       if (blank !== "Space needs") await pick(u, "Space needs", "Fine in an apartment");
       await u.click(screen.getByRole("button", { name: "Add dog" }));
 
@@ -57,23 +58,24 @@ describe("S1: add and edit a dog", () => {
   );
 
   // S1-AC1 (+ AC3 for a new dog)
-  it("saves a dog with all three fit fields and shows it in the dog list", async () => {
+  it("saves a dog with all four fit fields and shows it in the dog list", async () => {
     setStaffMode(true);
     const u = user();
     render(<DogEditor />);
     await fillBasics(u);
     await pick(u, "Energy level", "Medium");
     await pick(u, "Cat compatibility", "Unknown");
+    await pick(u, "Child compatibility", "Good with children");
     await pick(u, "Space needs", "Fine in an apartment");
     await u.click(screen.getByRole("button", { name: "Add dog" }));
 
     const waffles = loadDogs().find((d) => d.name === "Waffles");
-    expect(waffles).toMatchObject({ breed: "Poodle mix", ageYears: 4, catCompatibility: "Unknown" });
+    expect(waffles).toMatchObject({ breed: "Poodle mix", ageYears: 4, catCompatibility: "Unknown", childCompatibility: "Good with children" });
     expect(waffles?.lastUpdated).toBe(toISODate(new Date()));
     expect(nav.push).toHaveBeenCalledWith("/");
 
     // ...and the dog list now shows it.
-    saveAnswers({ hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" });
+    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" });
     render(<DogListScreen />);
     expect(screen.getByRole("link", { name: /^Waffles/ })).toBeInTheDocument();
     expect(screen.getByText("9 of 9 dogs fit.")).toBeInTheDocument();

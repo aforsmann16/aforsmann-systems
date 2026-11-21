@@ -1,7 +1,7 @@
 // S1's form rules: what staff must fill in before a dog can be saved.
 import type { DogInput } from "./dogStore";
 import {
-  CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
+  CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
 } from "./types";
 
 /** The form's fields as typed, before checking. "" means not filled in yet. */
@@ -12,11 +12,12 @@ export type DogDraft = {
   sex: string;
   energyLevel: string;
   catCompatibility: string;
+  childCompatibility: string;
   spaceNeeds: string;
 };
 
 export const EMPTY_DRAFT: DogDraft = {
-  name: "", breed: "", ageYears: "", sex: "", energyLevel: "", catCompatibility: "", spaceNeeds: "",
+  name: "", breed: "", ageYears: "", sex: "", energyLevel: "", catCompatibility: "", childCompatibility: "", spaceNeeds: "",
 };
 
 /** S1-AC2's exact message. */
@@ -27,7 +28,8 @@ export type ValidationResult = { ok: true; dog: DogInput } | { ok: false; errors
 export function draftFromDog(dog: Dog): DogDraft {
   return {
     name: dog.name, breed: dog.breed, ageYears: String(dog.ageYears), sex: dog.sex,
-    energyLevel: dog.energyLevel, catCompatibility: dog.catCompatibility, spaceNeeds: dog.spaceNeeds,
+    energyLevel: dog.energyLevel, catCompatibility: dog.catCompatibility,
+    childCompatibility: dog.childCompatibility, spaceNeeds: dog.spaceNeeds,
   };
 }
 
@@ -36,10 +38,11 @@ export function validateDog(draft: DogDraft): ValidationResult {
   const name = draft.name.trim();
   const age = Number(draft.ageYears);
 
-  // S1-AC2: all three fit fields need a choice (Unknown counts, blank doesn't).
+  // S1-AC2: all four fit fields need a choice (Unknown counts, blank doesn't).
   const fitOk =
     oneOf(ENERGY_LEVELS, draft.energyLevel) &&
     oneOf(CAT_COMPATIBILITY, draft.catCompatibility) &&
+    oneOf(CHILD_COMPATIBILITY, draft.childCompatibility) &&
     oneOf(SPACE_NEEDS, draft.spaceNeeds);
   if (!fitOk) errors.push(FIT_FIELDS_MESSAGE);
 
@@ -59,6 +62,7 @@ export function validateDog(draft: DogDraft): ValidationResult {
       sex: draft.sex as Dog["sex"],
       energyLevel: draft.energyLevel as Dog["energyLevel"],
       catCompatibility: draft.catCompatibility as Dog["catCompatibility"],
+      childCompatibility: draft.childCompatibility as Dog["childCompatibility"],
       spaceNeeds: draft.spaceNeeds as Dog["spaceNeeds"],
     },
   };

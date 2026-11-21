@@ -59,6 +59,7 @@ AC14 follow the numbers in [design/flow.md](../design/flow.md).
 | 15 | Add / edit dog form. The three fit fields are required choices with no default. If any is blank: "Choose an option for every field. Pick Unknown if you're not sure." Saving sets Last updated. | S1-AC1, AC2, AC3 | `src/app/staff/dogs/...`, `src/components/DogForm.tsx`, `src/lib/validateDog.ts` + test | Save with cats blank: the message shows. Fill it in: the dog appears in the list with today's date. | Done |
 | 16 | End-to-end check: go through every S1 to S3 acceptance criterion in the running app, at phone width and laptop width. Fix anything that fails. | All | | Every acceptance criterion is ticked off and `npm test` passes. | Done |
 | 17 | Deploy to Vercel (root directory `app/`) and check the live URL. | Definition of done | | The live URL shows the questions on a first visit. | Done: https://aforsmann-systems-d11d.vercel.app/ |
+| 18 | **After usability test 1:** add a children question (second of four) and a Child compatibility field for staff. Same rules as cats: "Not good" is hidden, Unknown is kept with a label. Old saved data loads with children as Unknown / Skipped. | S1, S2, S3 (new children criteria) | | Has cats + has children + apartment + Medium shows 3 of 8; Daisy is hidden "(you have children)"; Toby is labelled "Child compatibility unknown". | Done (local); redeploys on push |
 
 Estimate: 5 to 7 hours. Tasks 0 to 5 are rules and tests, 6 to 13 are the S2 and S3 screens,
 and 14 to 15 are S1. S1 comes last because the sample dogs already supply its data.
@@ -70,26 +71,28 @@ has been seen working in the running app. The wording is shortened. The full cri
 [user-stories.md](user-stories.md).
 
 **S1, record a dog's fit details**
-- [x] S1-AC1: saving a dog with all three fit fields saves it and shows it in the dog list (Task 15)
-- [x] S1-AC2: if any of the three is blank, the dog isn't saved and "Choose an option for every field. Pick Unknown if you're not sure." shows (Task 15)
+- [x] S1-AC1: saving a dog with all four fit fields saves it and shows it in the dog list (Task 15)
+- [x] S1-AC2: if any of the four is blank, the dog isn't saved and "Choose an option for every field. Pick Unknown if you're not sure." shows (Task 15)
 - [x] S1-AC3: changing a dog's details records today's date as "Last updated" (Tasks 2, 15)
 - [x] S1-AC4: with Staff mode off, no add or edit controls show (Task 14)
 
 **S2, see whether a dog fits my home**
-- [x] S2-AC1: the profile shows energy level, cat compatibility, and space needs, each with its own label (Task 6)
+- [x] S2-AC1: the profile shows energy level, cat compatibility, child compatibility, and space needs, each with its own label (Task 6)
 - [x] S2-AC2: an Unknown detail shows "Unknown, ask the shelter", never a blank (Task 6)
 - [x] S2-AC3: the profile shows the "Last updated" date (Task 6)
 
 **S3, show only dogs that fit my home**
 - [x] AC1: "I have cats" hides dogs marked Not good with cats (Tasks 3, 10)
 - [x] AC2: "I have cats" keeps dogs with Unknown cat compatibility, labelled "Cat compatibility unknown" (Tasks 3, 10)
+- [x] Children (after usability test 1): "I have children" hides dogs marked Not good with children (Task 18)
+- [x] Children (after usability test 1): "I have children" keeps Unknown dogs, labelled "Child compatibility unknown" (Task 18)
 - [x] AC3: "I live in an apartment" hides dogs that need a house or yard (Tasks 3, 10)
 - [x] AC4: an exercise level hides dogs with a higher energy level (Tasks 3, 10)
 - [x] AC5: no matches shows "No dogs match your home right now. Try changing your answers.", not an empty list (Tasks 5, 10)
 - [x] AC6: clearing answers shows every dog again (Task 13)
 - [x] AC7: "I live in an apartment" keeps dogs with Unknown space needs, labelled "Space needs unknown" (Tasks 3, 10)
 - [x] AC8: a skipped question doesn't filter anything (Tasks 3, 8)
-- [x] AC9: with no saved answers, the three questions show first, one at a time, each with a reason (Tasks 8, 9)
+- [x] AC9: with no saved answers, the four questions show first, one at a time, each with a reason (Tasks 8, 9)
 - [x] AC10: answers are remembered on the next visit and shown in a "My home" bar above the list (Tasks 4, 9, 10)
 - [x] AC11: each hidden dog is listed with the answer or answers that hid it (Tasks 3, 11)
 - [x] AC12: if the dog list fails to load, an error message and a Try again button show (Tasks 2, 5, 7)

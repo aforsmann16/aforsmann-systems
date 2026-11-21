@@ -19,7 +19,12 @@ export function parseAnswers(raw: string | null): HomeAnswers | null {
   if (raw === null) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isHomeAnswers(parsed) ? parsed : null;
+    // Answers saved before the children question existed: keep them and count it as skipped.
+    const answers =
+      typeof parsed === "object" && parsed !== null && !("hasChildren" in parsed)
+        ? { ...parsed, hasChildren: "Skipped" }
+        : parsed;
+    return isHomeAnswers(answers) ? answers : null;
   } catch {
     return null; // includes STORAGE_UNAVAILABLE, which isn't JSON
   }
@@ -38,6 +43,7 @@ function isHomeAnswers(value: unknown): value is HomeAnswers {
   const a = value as Record<string, unknown>;
   return (
     (YES_NO_SKIPPED as readonly unknown[]).includes(a.hasCats) &&
+    (YES_NO_SKIPPED as readonly unknown[]).includes(a.hasChildren) &&
     (YES_NO_SKIPPED as readonly unknown[]).includes(a.livesInApartment) &&
     (MAX_EXERCISE as readonly unknown[]).includes(a.maxExercise)
   );

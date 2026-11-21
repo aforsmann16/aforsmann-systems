@@ -3,7 +3,7 @@
 import { SAMPLE_DOGS } from "./sampleDogs";
 import { readStored, STORAGE_UNAVAILABLE, writeStored } from "./storage";
 import {
-  CAT_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
+  CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
 } from "./types";
 
 export const DOGS_KEY = "fosterMatch.dogs";
@@ -47,10 +47,10 @@ export function parseDogs(raw: string | null): Dog[] {
   } catch {
     throw new DogLoadError("Saved dog data is damaged.");
   }
-  if (!Array.isArray(parsed) || !parsed.every(isDog)) {
-    throw new DogLoadError("Saved dog data is damaged.");
-  }
-  return parsed;
+  if (!Array.isArray(parsed)) throw new DogLoadError("Saved dog data is damaged.");
+  const dogs = parsed.map(withChildDefault);
+  if (!dogs.every(isDog)) throw new DogLoadError("Saved dog data is damaged.");
+  return dogs;
 }
 
 /** Finds one dog by id, or returns undefined if there's no such dog. */
@@ -88,6 +88,15 @@ function writeDogs(dogs: Dog[]) {
   writeStored(DOGS_KEY, JSON.stringify(dogs));
 }
 
+/**
+ * Dogs saved before the children question existed have no childCompatibility. Nobody has recorded
+ * it yet, so it's Unknown (they stay in the list with a label, per S3).
+ */
+function withChildDefault(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || "childCompatibility" in value) return value;
+  return { ...value, childCompatibility: "Unknown" };
+}
+
 function isDog(value: unknown): value is Dog {
   if (typeof value !== "object" || value === null) return false;
   const d = value as Record<string, unknown>;
@@ -100,6 +109,7 @@ function isDog(value: unknown): value is Dog {
     (SEXES as readonly unknown[]).includes(d.sex) &&
     (ENERGY_LEVELS as readonly unknown[]).includes(d.energyLevel) &&
     (CAT_COMPATIBILITY as readonly unknown[]).includes(d.catCompatibility) &&
+    (CHILD_COMPATIBILITY as readonly unknown[]).includes(d.childCompatibility) &&
     (SPACE_NEEDS as readonly unknown[]).includes(d.spaceNeeds)
   );
 }

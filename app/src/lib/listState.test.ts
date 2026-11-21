@@ -4,7 +4,7 @@ import { SAMPLE_DOGS } from "./sampleDogs";
 import type { HomeAnswers } from "./types";
 
 const loaded = { status: "loaded" as const, dogs: SAMPLE_DOGS };
-const catsFlatMedium: HomeAnswers = { hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" };
+const catsFlatMedium: HomeAnswers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
 
 // One test per row of flow.md's "Every state the foster can end up in" table.
 describe("pickListState", () => {
@@ -44,7 +44,7 @@ describe("pickListState", () => {
   // AC5
   it("shows 'no matches' (with the hidden dogs) when the answers rule out every dog", () => {
     const highOnly = { status: "loaded" as const, dogs: SAMPLE_DOGS.filter((d) => d.energyLevel === "High") };
-    const state = pickListState(highOnly, { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
+    const state = pickListState(highOnly, { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
     expect(state.kind).toBe("noMatches");
     if (state.kind === "noMatches") expect(state.result.hidden).toHaveLength(3);
   });
@@ -57,7 +57,7 @@ describe("pickListState", () => {
   });
 
   it("goes straight to the list when every question was skipped", () => {
-    const skipped: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
+    const skipped: HomeAnswers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
     expect(pickListState(loaded, skipped).kind).toBe("list");
   });
 });

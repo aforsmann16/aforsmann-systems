@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { clearAnswers, HOME_KEY, loadAnswers, saveAnswers } from "./homeStore";
 import type { HomeAnswers } from "./types";
 
-const answers: HomeAnswers = { hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" };
+const answers: HomeAnswers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
 
 describe("home answers store", () => {
   it("has no answers in a brand-new browser", () => {
@@ -16,7 +16,7 @@ describe("home answers store", () => {
   });
 
   it("counts all-skipped answers as answered", () => {
-    const skipped: HomeAnswers = { hasCats: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
+    const skipped: HomeAnswers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
     saveAnswers(skipped);
     expect(loadAnswers()).toEqual(skipped);
   });
@@ -33,5 +33,10 @@ describe("home answers store", () => {
     expect(loadAnswers()).toBeNull();
     localStorage.setItem(HOME_KEY, "not json");
     expect(loadAnswers()).toBeNull();
+  });
+
+  it("keeps answers saved before the children question existed, with children as Skipped", () => {
+    localStorage.setItem(HOME_KEY, JSON.stringify({ hasCats: "Yes", livesInApartment: "Yes", maxExercise: "Medium" }));
+    expect(loadAnswers()).toEqual({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" });
   });
 });
