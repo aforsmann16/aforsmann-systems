@@ -81,4 +81,4 @@ Rate each problem on Nielsen's severity scale: 0 = not a problem, 1 = cosmetic, 
 | 1 | The app was missing more specific questions | After-test, Q5 | 1 | None | "Could add more specific questions for a better match." | Added a children question (Task 18 in [v1-tasks.md](../specs/v1-tasks.md)) |
 
 ## What changes because of this test
-
+Creates better results for the user.
