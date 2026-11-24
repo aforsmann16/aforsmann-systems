@@ -1,6 +1,6 @@
 # Sprint 1 Plan
 
-*Added to the repo on 2026-11-23, at sprint review time. The student's text is below, unchanged.*
+*Added to the repo on 2026-11-23, at sprint review time. The student's text is below, unchanged except that the student corrected the predicted difficulty from 6 to 3 on 2026-11-23.*
 
 **Your user and their problem:** My user is someone who wants to foster a dog. They want a dog that they know they can fulfill their needs, and have the proper space for them. While many people want to help, they feel like they are going in blindly to foster a dog, and don't know what they're signing themselves up for.
 
@@ -10,6 +10,6 @@
 
 **Done looks like:** Users of the product could give feedback surveys on how accurate their match to the animal was.
 
-**Predicted difficulty (1 to 5):** I would say a 6. I feel like I could create a platform that would be successful and help many animal shelters and people interested in fostering animals.
+**Predicted difficulty (1 to 5):** I would say a 3. I feel like I could create a platform that would be successful and help many animal shelters and people interested in fostering animals.
 
 **Where you could use help:** I'm most unsure about the feedback system that would help be see if it was actually useful.
