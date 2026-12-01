@@ -126,8 +126,8 @@ flowchart LR
 The lab asks to check this diagram against DevTools on the deployed app. To do that, open the
 deployed Foster Match with DevTools → Network on **All**, reload, then answer the home questions.
 
-- [ ] On reload: one document request to the Vercel URL, then `.js` and `.css` files from the same
+- [x] On reload: one document request to the Vercel URL, then `.js` and `.css` files from the same
   domain (steps 1–4).
-- [ ] No requests to any other domain (only Vercel, as the diagram says).
-- [ ] While answering the questions and seeing matches: **no new requests** (steps 5–10 stay in the browser).
-- [ ] Application → Local Storage → the Vercel URL: `fosterMatch.home` appears after answering.
+- [x] No requests to any other domain (only Vercel, as the diagram says).
+- [x] While answering the questions and seeing matches: **no new requests** (steps 5–10 stay in the browser).
+- [x] Application → Local Storage → the Vercel URL: `fosterMatch.home` appears after answering.
