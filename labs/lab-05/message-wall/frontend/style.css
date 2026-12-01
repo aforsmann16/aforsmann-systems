@@ -1,0 +1,69 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #f4f1ea;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#messageInput {
+  flex: 1;
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+}
+
+button {
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #041e42; /* Gonzaga navy */
+  color: white;
+  cursor: pointer;
+}
+
+#status {
+  color: #b00020;
+  min-height: 1.2em;
+}
+
+#messageList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.note {
+  background: #fff8a6;
+  padding: 0.8rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  overflow-wrap: anywhere;
+}
+
+.note p {
+  margin: 0 0 0.5rem;
+}
+
+.note small {
+  color: #666;
+}
+
+.empty {
+  color: #666;
+}
