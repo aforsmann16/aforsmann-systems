@@ -2,7 +2,6 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { toISODate } from "@/lib/dogStore";
-import { saveAnswers } from "@/lib/homeStore";
 import { SAMPLE_DOGS } from "@/lib/sampleDogs";
 import { backend, signInAsStaff } from "@/test/fakeBackend";
 import { nav } from "@/test/navigation";
@@ -77,7 +76,7 @@ describe("S1: add and edit a dog", () => {
     expect(waffles?.lastUpdated).toBe(toISODate(new Date()));
 
     // ...and the dog list now shows it.
-    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" });
+    backend.answers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Skipped" };
     render(<DogListScreen />);
     expect(await screen.findByRole("link", { name: /^Waffles/ })).toBeInTheDocument();
     expect(screen.getByText("9 of 9 dogs fit.")).toBeInTheDocument();

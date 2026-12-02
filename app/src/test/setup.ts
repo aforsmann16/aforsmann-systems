@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, vi } from "vitest";
+import { resetHomeAnswers } from "@/lib/homeStore";
 import { resetBackend } from "./fakeBackend";
 import { nav, resetNav } from "./navigation";
 
@@ -27,6 +28,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   resetBackend();
+  resetHomeAnswers();
   resetNav();
   vi.useRealTimers();
 });

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
+import { saveAnswers } from "@/lib/homeStore";
 import type { HomeAnswers } from "@/lib/types";
 import { backend } from "@/test/fakeBackend";
 import { setSearch } from "@/test/navigation";
@@ -27,7 +27,7 @@ describe("S3: main dog list, loading states", () => {
   });
 
   it("loads the dogs when the foster taps Try again", async () => {
-    saveAnswers(skippedAll);
+    backend.answers = skippedAll;
     setSearch("fail=1");
     render(<DogListScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
@@ -50,7 +50,7 @@ describe("S3: main dog list, loading states", () => {
   });
 
   it("lists dogs newest update first, each linking to its profile", async () => {
-    saveAnswers(skippedAll);
+    backend.answers = skippedAll;
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(dogNames().slice(0, 4)).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
@@ -80,13 +80,13 @@ describe("S3: first visit and saved answers", () => {
     await userEvent.click(screen.getByRole("button", { name: "Skip this question" }));
     await userEvent.click(screen.getByRole("button", { name: "Yes, an apartment" }));
     await userEvent.click(screen.getByRole("button", { name: /^Medium/ }));
-    expect(loadAnswers()).toEqual(catsFlatMedium);
+    expect(backend.answers).toEqual(catsFlatMedium);
     expect(dogNames()).toEqual(["Daisy", "Moose", "Toby", "Biscuit"]);
   });
 
   // AC10
   it("goes straight to the list on the next visit, using the saved answers", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByRole("list", { name: "Dogs" })).toBeInTheDocument();
     expect(screen.queryByText("Question 1 of 4")).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("S3: first visit and saved answers", () => {
   });
 
   it("goes straight to the list when every question was skipped", async () => {
-    localStorage.setItem(HOME_KEY, JSON.stringify(skippedAll));
+    backend.answers = skippedAll;
     render(<DogListScreen />);
     expect(await screen.findByRole("list", { name: "Dogs" })).toBeInTheDocument();
     expect(dogNames()).toHaveLength(8);
@@ -106,7 +106,7 @@ describe("S3: filtered list", () => {
 
   // AC10
   it("shows the saved answers in a 'My home' bar above the list", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     const bar = await screen.findByRole("region", { name: "My home" });
     expect(bar).toHaveTextContent("🐈 Has cats");
@@ -117,14 +117,14 @@ describe("S3: filtered list", () => {
   });
 
   it("shows how many dogs fit out of all dogs", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByText("4 of 8 dogs fit.")).toBeInTheDocument();
   });
 
   // AC1, AC3, AC4 together
   it("leaves out dogs the answers rule out", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     const list = await screen.findByRole("list", { name: "Dogs" });
     for (const name of ["Olive", "Juniper", "Pepper", "Rocket"]) {
@@ -134,7 +134,7 @@ describe("S3: filtered list", () => {
 
   // AC2, AC7
   it("labels kept dogs whose cat or space details are Unknown", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(rowFor("Daisy")).toHaveTextContent("Cat compatibility unknown");
@@ -144,7 +144,7 @@ describe("S3: filtered list", () => {
 
   // AC8
   it("shows skipped answers as not answered and doesn't filter on them", async () => {
-    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Skipped" });
+    backend.answers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Skipped" };
     render(<DogListScreen />);
     const bar = await screen.findByRole("region", { name: "My home" });
     expect(bar).toHaveTextContent("Cats: not answered");
@@ -158,7 +158,7 @@ describe("S3: filtered list", () => {
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
         catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
     ];
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByText("No dogs match your home right now. Try changing your answers."))
       .toBeInTheDocument();
@@ -170,7 +170,7 @@ describe("S3: filtered list", () => {
 describe("S3: why dogs are hidden", () => {
   // AC11
   it("lists each hidden dog with the answer or answers that hid it", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByText("Why 4 dogs are hidden")).toBeInTheDocument();
     const hidden = screen.getByRole("list", { name: "Hidden dogs" });
@@ -184,7 +184,7 @@ describe("S3: why dogs are hidden", () => {
   });
 
   it("is shown, already open, with the no-matches message", async () => {
-    saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
+    backend.answers = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" };
     backend.dogs = [
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
         catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
@@ -195,7 +195,7 @@ describe("S3: why dogs are hidden", () => {
   });
 
   it("isn't shown when no dogs are hidden", async () => {
-    saveAnswers(skippedAll);
+    backend.answers = skippedAll;
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(screen.queryByText(/hidden/)).not.toBeInTheDocument();
@@ -204,7 +204,7 @@ describe("S3: why dogs are hidden", () => {
 
 describe("My home chips", () => {
   it("links each chip to just its own question", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByRole("link", { name: "Change answer: 🏢 Apartment" }))
       .toHaveAttribute("href", "/questions?only=apartment");
@@ -218,7 +218,7 @@ describe("staying in sync with saved data", () => {
   // Next.js keeps the list alive (hidden) while the foster is on /questions. When they come back,
   // the list must show the answers they just saved, not the ones it started with.
   it("updates the bar and the list when the answers change elsewhere", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByText("🏢 Apartment")).toBeInTheDocument();
 
@@ -229,10 +229,26 @@ describe("staying in sync with saved data", () => {
   });
 });
 
+describe("saving answers to the account", () => {
+  it("puts the old answers back and says so when a save doesn't reach the database", async () => {
+    backend.answers = catsFlatMedium;
+    render(<DogListScreen />);
+    expect(await screen.findByText("4 of 8 dogs fit.")).toBeInTheDocument();
+
+    backend.failAnswersSave = true;
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+
+    expect(await screen.findByText(/couldn't save your answers/)).toBeInTheDocument();
+    expect(screen.getByText("4 of 8 dogs fit.")).toBeInTheDocument(); // still filtered
+    expect(backend.answers).toEqual(catsFlatMedium);
+    expect(screen.queryByText("Answers cleared.")).not.toBeInTheDocument();
+  });
+});
+
 describe("S3: Clear and Undo", () => {
   // Design fix: Clear is its own button, separate from Edit.
   it("has Clear as its own button next to the Edit link", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     expect(await screen.findByRole("button", { name: "Clear" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Edit" })).toBeInTheDocument();
@@ -240,7 +256,7 @@ describe("S3: Clear and Undo", () => {
 
   // AC6
   it("shows every dog again and empties the My home bar when the foster clears", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Clear" }));
     expect(screen.getByText("8 of 8 dogs fit.")).toBeInTheDocument();
@@ -248,26 +264,26 @@ describe("S3: Clear and Undo", () => {
     expect(screen.queryByText("🐈 Has cats")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Tell us about your home/ })).toHaveAttribute("href", "/questions");
     expect(screen.queryByText("Question 1 of 4")).not.toBeInTheDocument();
-    expect(loadAnswers()).toBeNull();
+    expect(backend.answers).toBeNull();
   });
 
   // AC14
   it("shows 'Answers cleared. Undo', and Undo restores the answers and the filter", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Clear" }));
     const toast = screen.getByRole("status");
     expect(toast).toHaveTextContent("Answers cleared.");
 
     await userEvent.click(within(toast).getByRole("button", { name: "Undo" }));
-    expect(loadAnswers()).toEqual(catsFlatMedium);
+    expect(backend.answers).toEqual(catsFlatMedium);
     expect(screen.getByText("🐈 Has cats")).toBeInTheDocument();
     expect(screen.getByText("4 of 8 dogs fit.")).toBeInTheDocument();
     expect(screen.queryByText("Answers cleared.")).not.toBeInTheDocument();
   });
 
   it("hides the Undo message after a few seconds", async () => {
-    saveAnswers(catsFlatMedium);
+    backend.answers = catsFlatMedium;
     render(<DogListScreen />);
     await screen.findByRole("button", { name: "Clear" }); // dogs load before the clock is faked
     vi.useFakeTimers();
@@ -277,6 +293,6 @@ describe("S3: Clear and Undo", () => {
     expect(screen.getByText("Answers cleared.")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(200));
     expect(screen.queryByText("Answers cleared.")).not.toBeInTheDocument();
-    expect(loadAnswers()).toBeNull(); // still cleared
+    expect(backend.answers).toBeNull(); // still cleared
   });
 });

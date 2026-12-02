@@ -1,50 +1,101 @@
-// Saves the foster's home answers in this browser only (v1-spec.md: "Home answers are saved in
-// the browser for v1"). They never leave the device, which meets NFR-1 (privacy).
-import { readStored, writeStored } from "./storage";
-import { MAX_EXERCISE, YES_NO_SKIPPED, type HomeAnswers } from "./types";
+// A foster's home answers (S3), saved in Supabase's home_answers table (Lab 6), one row per user.
+// RLS (architecture/policies.sql) means each user can only read and change their own row.
+//
+// Answers are kept here in memory too, and every screen reads that copy. Saving updates the copy
+// at once (so the list re-filters immediately, like v1) and then writes to Supabase. If the write
+// fails, the old answers come back and `saveFailed` is set so the screen can say so.
+"use client";
+import { useEffect, useSyncExternalStore } from "react";
+import { useSession } from "./auth";
+import { clearHomeAnswers, fetchHomeAnswers, saveHomeAnswers } from "./db";
+import type { HomeAnswers } from "./types";
 
-export const HOME_KEY = "fosterMatch.home";
+// --- The in-memory copy every screen shares ---
 
-/**
- * Returns the saved answers, or null if this browser has none (a first visit, or after Clear).
- * All-"Skipped" answers still count as answered: skipping is a choice (see v1-tasks.md decisions).
- * Damaged or unreadable data is treated as "no answers", so the foster is simply asked again.
- */
-export function loadAnswers(): HomeAnswers | null {
-  return parseAnswers(readStored(HOME_KEY));
+type Entry =
+  | { userId: string; status: "loading" }
+  | { userId: string; status: "error" }
+  | { userId: string; status: "loaded"; answers: HomeAnswers | null; saveFailed: boolean };
+
+let entry: Entry | null = null;
+const listeners = new Set<() => void>();
+
+function setEntry(next: Entry | null) {
+  entry = next;
+  listeners.forEach((listener) => listener());
 }
 
-/** Turns the saved text into answers, or null. Doesn't read or write storage itself. */
-export function parseAnswers(raw: string | null): HomeAnswers | null {
-  if (raw === null) return null;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    // Answers saved before the children question existed: keep them and count it as skipped.
-    const answers =
-      typeof parsed === "object" && parsed !== null && !("hasChildren" in parsed)
-        ? { ...parsed, hasChildren: "Skipped" }
-        : parsed;
-    return isHomeAnswers(answers) ? answers : null;
-  } catch {
-    return null; // includes STORAGE_UNAVAILABLE, which isn't JSON
-  }
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-export function saveAnswers(answers: HomeAnswers) {
-  writeStored(HOME_KEY, JSON.stringify(answers));
-}
-
-export function clearAnswers() {
-  writeStored(HOME_KEY, null);
-}
-
-function isHomeAnswers(value: unknown): value is HomeAnswers {
-  if (typeof value !== "object" || value === null) return false;
-  const a = value as Record<string, unknown>;
-  return (
-    (YES_NO_SKIPPED as readonly unknown[]).includes(a.hasCats) &&
-    (YES_NO_SKIPPED as readonly unknown[]).includes(a.hasChildren) &&
-    (YES_NO_SKIPPED as readonly unknown[]).includes(a.livesInApartment) &&
-    (MAX_EXERCISE as readonly unknown[]).includes(a.maxExercise)
+function load(userId: string) {
+  setEntry({ userId, status: "loading" });
+  fetchHomeAnswers(userId).then(
+    (answers) => {
+      if (entry?.userId === userId) setEntry({ userId, status: "loaded", answers, saveFailed: false });
+    },
+    () => {
+      if (entry?.userId === userId) setEntry({ userId, status: "error" });
+    },
   );
+}
+
+/** Saves the signed-in user's answers. The screen updates at once; Supabase is written after. */
+export function saveAnswers(answers: HomeAnswers) {
+  write(answers, (userId) => saveHomeAnswers(userId, answers));
+}
+
+/** Forgets the signed-in user's answers (S3-AC6). */
+export function clearAnswers() {
+  write(null, (userId) => clearHomeAnswers(userId));
+}
+
+function write(answers: HomeAnswers | null, send: (userId: string) => Promise<void>) {
+  if (entry?.status !== "loaded") return;
+  const { userId, answers: before } = entry;
+  setEntry({ userId, status: "loaded", answers, saveFailed: false });
+  send(userId).catch(() => {
+    if (entry?.userId === userId) setEntry({ userId, status: "loaded", answers: before, saveFailed: true });
+  });
+}
+
+/** For tests only: forget the in-memory copy, like a fresh page load. */
+export function resetHomeAnswers() {
+  entry = null;
+}
+
+// --- The hook screens use ---
+
+export type HomeAnswersState = {
+  status: "loading" | "error" | "loaded" | "signedOut";
+  /** The saved answers, or null if this user hasn't answered (or they're still loading). */
+  answers: HomeAnswers | null;
+  /** True when the last save didn't reach Supabase (the old answers are shown again). */
+  saveFailed: boolean;
+  retry: () => void;
+};
+
+export function useHomeAnswers(): HomeAnswersState {
+  const { session, loading: authLoading } = useSession();
+  const userId = session?.user.id ?? null;
+  const current = useSyncExternalStore(subscribe, () => entry, () => null);
+
+  useEffect(() => {
+    // Load when someone signs in, or a different user does.
+    if (userId && entry?.userId !== userId) load(userId);
+  }, [userId]);
+
+  const retry = () => {
+    if (userId) load(userId);
+  };
+  if (!authLoading && !userId) return { status: "signedOut", answers: null, saveFailed: false, retry };
+  if (!userId || current?.userId !== userId || current.status === "loading") {
+    return { status: "loading", answers: null, saveFailed: false, retry };
+  }
+  if (current.status === "error") return { status: "error", answers: null, saveFailed: false, retry };
+  return { status: "loaded", answers: current.answers, saveFailed: current.saveFailed, retry };
 }

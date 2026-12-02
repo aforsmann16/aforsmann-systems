@@ -4,7 +4,8 @@
 // Tests replace this whole file with src/test/fakeBackend.ts, so they don't need a network.
 import { supabase } from "./supabase";
 import { DogLoadError, DogSaveError, dogFromRow, dogToRow, type DogInput, type DogRow } from "./dogStore";
-import type { Dog } from "./types";
+import { answersFromRow, answersToRow, type HomeAnswersRow } from "./answersRow";
+import type { Dog, HomeAnswers } from "./types";
 
 export type Profile = {
   role: "foster" | "staff";
@@ -59,4 +60,29 @@ export async function updateDog(id: string, input: DogInput): Promise<Dog> {
   if (error) throw new DogSaveError(error.message);
   if (!data) throw new DogSaveError("No dog was changed. It may not be yours to edit.");
   return dogFromRow(data as DogRow);
+}
+
+/** This user's saved home answers, or null if they haven't answered yet (S3-AC9, AC10). */
+export async function fetchHomeAnswers(userId: string): Promise<HomeAnswers | null> {
+  const { data, error } = await supabase
+    .from("home_answers")
+    .select("has_cats, has_children, lives_in_apartment, max_exercise")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? answersFromRow(data as HomeAnswersRow) : null;
+}
+
+/** Saves this user's answers: adds their row the first time, replaces it after that. */
+export async function saveHomeAnswers(userId: string, answers: HomeAnswers): Promise<void> {
+  const { error } = await supabase
+    .from("home_answers")
+    .upsert({ user_id: userId, ...answersToRow(answers) }, { onConflict: "user_id" });
+  if (error) throw error;
+}
+
+/** Forgets this user's answers (S3-AC6, Clear). */
+export async function clearHomeAnswers(userId: string): Promise<void> {
+  const { error } = await supabase.from("home_answers").delete().eq("user_id", userId);
+  if (error) throw error;
 }

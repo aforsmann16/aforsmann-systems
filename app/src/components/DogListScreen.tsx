@@ -5,10 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { use, useCallback, useState } from "react";
 import { browser } from "react-dom";
-import { clearAnswers, HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
+import { clearAnswers, saveAnswers, useHomeAnswers } from "@/lib/homeStore";
 import { pickListState, type DogsLoad } from "@/lib/listState";
 import { useProfile } from "@/lib/profile";
-import { useStoredText } from "@/lib/storage";
 import type { HomeAnswers } from "@/lib/types";
 import { useDogs } from "@/lib/useDogs";
 import { DogRow } from "./DogRow";
@@ -20,21 +19,25 @@ import { SignInPrompt } from "./SignInPrompt";
 import { UndoToast } from "./UndoToast";
 
 export function DogListScreen() {
-  // Home answers live in this browser's localStorage, and the sign-in session does too, so the
-  // server can't see them. This renders the screen only in the browser; the server sends the
-  // <Suspense> fallback instead.
-  use(browser("Home answers and the sign-in session are saved in this browser."));
+  // The sign-in session lives in this browser, so the server can't see who's asking. This renders
+  // the screen only in the browser; the server sends the <Suspense> fallback instead.
+  use(browser("The sign-in session is saved in this browser."));
 
-  // Dogs come from Supabase (only the ones RLS lets this user see). Answers are still in the
-  // browser, always the latest saved, even after visiting another page (AC10).
+  // Dogs and home answers both come from Supabase (only the rows RLS lets this user see).
+  // Answers are always the latest saved, even after visiting another page (AC10).
   const dogs = useDogs();
-  const answers = parseAnswers(useStoredText(HOME_KEY));
+  const home = useHomeAnswers();
+  const answers = home.answers;
   const staff = useProfile().profile?.role === "staff"; // S1-AC4: add controls only for staff
 
   // ?fail=1 makes the first load fail on purpose, to show the error state (S3-AC12).
   const [failOnPurpose, setFailOnPurpose] = useState(useSearchParams().get("fail") === "1");
 
-  const load: DogsLoad = failOnPurpose ? { status: "error" } : dogs.load;
+  let load: DogsLoad = failOnPurpose ? { status: "error" } : dogs.load;
+  // The list needs the answers too: wait for them, and treat a failed load like the dogs failing.
+  if (load.status === "loaded" && home.status !== "loaded") {
+    load = home.status === "error" ? { status: "error" } : { status: "loading" };
+  }
   // After Clear: show every dog (not the questions) and offer Undo for a few seconds.
   const [justCleared, setJustCleared] = useState(false);
   const [undoable, setUndoable] = useState<HomeAnswers | null>(null);
@@ -51,7 +54,7 @@ export function DogListScreen() {
     clearAnswers();
   }
 
-  // S3-AC14: Undo puts the same answers back (the list re-filters because storage changed).
+  // S3-AC14: Undo puts the same answers back (the list re-filters because the answers changed).
   function undo() {
     if (undoable) saveAnswers(undoable);
     setUndoable(null);
@@ -60,6 +63,7 @@ export function DogListScreen() {
   function retry() {
     setFailOnPurpose(false);
     dogs.retry();
+    if (home.status === "error") home.retry();
   }
 
   return (
@@ -80,6 +84,11 @@ export function DogListScreen() {
       </header>
       <main className="flex-1">
         {dogs.signedOut && <SignInPrompt />}
+        {home.saveFailed && (
+          <p role="alert" className="mx-4 mt-4 rounded-xl bg-[#fdecec] px-4 py-3 text-sm text-no">
+            We couldn&apos;t save your answers. Check your connection and try again.
+          </p>
+        )}
         {state?.kind === "loading" && <p className="p-4 text-muted">Loading dogs…</p>}
         {state?.kind === "error" && <LoadError onRetry={retry} />}
         {state?.kind === "noDogs" && <NoDogs />}
@@ -112,7 +121,8 @@ export function DogListScreen() {
           </>
         )}
       </main>
-      {undoable && <UndoToast onUndo={undo} onTimeout={hideUndo} />}
+      {/* If Clear didn't reach the database, the answers are back, so don't offer Undo. */}
+      {undoable && !home.saveFailed && <UndoToast onUndo={undo} onTimeout={hideUndo} />}
     </>
   );
 }

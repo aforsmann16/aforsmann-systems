@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
+import { backend } from "@/test/fakeBackend";
 import { nav, setSearch } from "@/test/navigation";
 import { HomeQuestions } from "./HomeQuestions";
 import { QuestionsScreen } from "./QuestionsScreen";
@@ -79,23 +79,25 @@ describe("S3: home questions", () => {
 
 describe("Children question (added after usability test 1)", () => {
   it("opens only the children question from its chip, and saves just that answer", async () => {
-    saveAnswers({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" });
+    backend.answers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
     setSearch("only=children");
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     expect(screen.getByRole("heading", { name: "Do you have children at home?" })).toBeInTheDocument();
     await click("Yes, I have children");
-    expect(loadAnswers()).toEqual({ hasCats: "Yes", hasChildren: "Yes", livesInApartment: "Yes", maxExercise: "Medium" });
+    expect(backend.answers).toEqual({ hasCats: "Yes", hasChildren: "Yes", livesInApartment: "Yes", maxExercise: "Medium" });
   });
 });
 
 describe("/questions screen", () => {
-  it("saves the answers in this browser and goes to the dog list", async () => {
+  it("saves the answers to the account and goes to the dog list", async () => {
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     await click("Yes, I have cats");
     await click("No children");
     await click("Yes, an apartment");
     await click(/^Medium/);
-    expect(JSON.parse(localStorage.getItem(HOME_KEY)!)).toEqual({
+    expect(backend.answers).toEqual({
       hasCats: "Yes", hasChildren: "No", livesInApartment: "Yes", maxExercise: "Medium",
     });
     expect(nav.push).toHaveBeenCalledWith("/");
@@ -103,10 +105,11 @@ describe("/questions screen", () => {
 });
 
 describe("Change one answer (Nielsen #3 fix)", () => {
-  it("opens only the chosen question, with the saved answer selected", () => {
-    saveAnswers({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" });
+  it("opens only the chosen question, with the saved answer selected", async () => {
+    backend.answers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
     setSearch("only=apartment");
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     expect(screen.getByText("Change one answer")).toBeInTheDocument();
     expect(screen.queryByText(/Question \d of 4/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Do you live in an apartment?" })).toBeInTheDocument();
@@ -114,26 +117,29 @@ describe("Change one answer (Nielsen #3 fix)", () => {
   });
 
   it("changes only that answer and goes back to the list", async () => {
-    saveAnswers({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" });
+    backend.answers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
     setSearch("only=apartment");
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     await click("No, a house");
-    expect(loadAnswers()).toEqual({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "No", maxExercise: "Medium" });
+    expect(backend.answers).toEqual({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "No", maxExercise: "Medium" });
     expect(nav.push).toHaveBeenCalledWith("/");
   });
 
   it("goes back to the list without changes when the foster taps Back", async () => {
-    saveAnswers({ hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" });
+    backend.answers = { hasCats: "Yes", hasChildren: "Skipped", livesInApartment: "Yes", maxExercise: "Medium" };
     setSearch("only=cats");
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     await click("← Back");
     expect(nav.push).toHaveBeenCalledWith("/");
-    expect(loadAnswers()?.hasCats).toBe("Yes");
+    expect(backend.answers?.hasCats).toBe("Yes");
   });
 
-  it("starts from question 1 for an unknown ?only value", () => {
+  it("starts from question 1 for an unknown ?only value", async () => {
     setSearch("only=garden");
     render(<QuestionsScreen />);
+    await screen.findByText(/Question \d of 4|Change one answer/); // answers load first
     expect(screen.getByText("Question 1 of 4")).toBeInTheDocument();
   });
 });

@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { saveAnswers } from "@/lib/homeStore";
-import { signInAsStaff, signOutEveryone } from "@/test/fakeBackend";
+import { backend, signInAsStaff, signOutEveryone } from "@/test/fakeBackend";
 import { DogEditor } from "./DogEditor";
 import { DogListScreen } from "./DogListScreen";
 import { DogProfile } from "./DogProfile";
@@ -11,7 +10,7 @@ const skippedAll = { hasCats: "Skipped", hasChildren: "Skipped", livesInApartmen
 // S1-AC4 (Lab 6): "signed in as staff" now means the signed-in user's profile has role 'staff'.
 describe("S1-AC4: staff-only controls", () => {
   it("hides the Add control on the list for a foster", async () => {
-    saveAnswers(skippedAll);
+    backend.answers = skippedAll;
     render(<DogListScreen />);
     await screen.findByRole("list", { name: "Dogs" });
     expect(screen.queryByRole("link", { name: "+ Add a dog" })).not.toBeInTheDocument();
@@ -25,7 +24,7 @@ describe("S1-AC4: staff-only controls", () => {
 
   it("shows Add and Edit to a staff member", async () => {
     signInAsStaff();
-    saveAnswers(skippedAll);
+    backend.answers = skippedAll;
     render(<DogListScreen />);
     expect(await screen.findByRole("link", { name: "+ Add a dog" })).toHaveAttribute("href", "/staff/dogs/new");
     render(<DogProfile id="daisy" />);

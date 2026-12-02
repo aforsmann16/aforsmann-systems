@@ -6,7 +6,7 @@ import type { Session } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/db";
 import { DogLoadError, DogSaveError, toISODate, type DogInput } from "@/lib/dogStore";
 import { SAMPLE_DOGS } from "@/lib/sampleDogs";
-import type { Dog } from "@/lib/types";
+import type { Dog, HomeAnswers } from "@/lib/types";
 
 type User = { id: string; email: string };
 
@@ -15,6 +15,12 @@ export const backend = {
   dogs: [] as Dog[],
   user: null as User | null,
   profile: null as Profile | null,
+  /** The signed-in user's home answers row, or null if they haven't answered. */
+  answers: null as HomeAnswers | null,
+  /** Makes loading home answers fail. */
+  failAnswersLoad: false,
+  /** Makes saving or clearing home answers fail. */
+  failAnswersSave: false,
   /** Makes loading dogs fail, to show the error state (S3-AC12). */
   failLoad: false,
   /** Makes saving a dog fail. */
@@ -26,8 +32,11 @@ export function resetBackend() {
   backend.dogs = SAMPLE_DOGS.map((dog) => ({ ...dog }));
   backend.user = { id: "foster-1", email: "foster@example.com" };
   backend.profile = { role: "foster", shelterId: null };
+  backend.answers = null;
   backend.failLoad = false;
   backend.failSave = false;
+  backend.failAnswersLoad = false;
+  backend.failAnswersSave = false;
 }
 resetBackend();
 
@@ -81,4 +90,22 @@ export async function updateDog(id: string, input: DogInput): Promise<Dog> {
   const dog: Dog = { ...input, id, lastUpdated: toISODate(new Date()) };
   backend.dogs[index] = dog;
   return { ...dog };
+}
+
+// The changes below happen straight away (before the first await), like a fast network, so tests
+// can check `backend.answers` right after a click.
+
+export async function fetchHomeAnswers(): Promise<HomeAnswers | null> {
+  if (backend.failAnswersLoad) throw new Error("Simulated load failure.");
+  return backend.answers ? { ...backend.answers } : null;
+}
+
+export async function saveHomeAnswers(_userId: string, answers: HomeAnswers): Promise<void> {
+  if (backend.failAnswersSave) throw new Error("Simulated save failure.");
+  backend.answers = { ...answers };
+}
+
+export async function clearHomeAnswers(): Promise<void> {
+  if (backend.failAnswersSave) throw new Error("Simulated save failure.");
+  backend.answers = null;
 }
