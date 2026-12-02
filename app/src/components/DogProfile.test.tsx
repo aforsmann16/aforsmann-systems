@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { DOGS_KEY } from "@/lib/dogStore";
+import { backend } from "@/test/fakeBackend";
 import { DogProfile } from "./DogProfile";
 
 /** Returns the value shown next to a label in the facts list. */
@@ -43,12 +43,12 @@ describe("S2: dog profile", () => {
   });
 
   it("shows the load error with Try again, and Try again reloads", async () => {
-    localStorage.setItem(DOGS_KEY, "{damaged");
+    backend.failLoad = true;
     render(<DogProfile id="daisy" />);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("We couldn't load the dogs.");
 
-    localStorage.removeItem(DOGS_KEY); // the problem goes away
+    backend.failLoad = false; // the problem goes away
     await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "Daisy" })).toBeInTheDocument();
   });

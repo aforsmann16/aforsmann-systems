@@ -1,12 +1,9 @@
-// Reads and writes dogs in the browser's localStorage (v1 has no database; see v1-spec.md "Data").
-// Screens call these functions instead of touching localStorage, so Lab 6 can swap in Supabase here.
-import { SAMPLE_DOGS } from "./sampleDogs";
-import { readStored, STORAGE_UNAVAILABLE, writeStored } from "./storage";
+// Dog data helpers that don't talk to the network: errors, the shape of a dog as staff type it,
+// and converting between a database row (snake_case) and the app's Dog (camelCase).
+// The Supabase calls themselves are in db.ts.
 import {
   CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS, type Dog,
 } from "./types";
-
-export const DOGS_KEY = "fosterMatch.dogs";
 
 /** Thrown when the dog list can't be loaded. Screens show the S3-AC12 error state for it. */
 export class DogLoadError extends Error {
@@ -16,64 +13,69 @@ export class DogLoadError extends Error {
   }
 }
 
+/** Thrown when a dog can't be saved (no connection, or RLS didn't allow it). */
+export class DogSaveError extends Error {
+  constructor(message = "The dog could not be saved.") {
+    super(message);
+    this.name = "DogSaveError";
+  }
+}
+
 /** A dog as staff type it in: everything except the fields the system sets. */
 export type DogInput = Omit<Dog, "id" | "lastUpdated"> & { id?: string };
 
-type LoadOptions = {
-  /** Fails on purpose, so the error state can be seen in the running app (`?fail=1`). */
-  simulateFailure?: boolean;
+/** One row of the dogs table, as Supabase returns it (see architecture/schema.sql). */
+export type DogRow = {
+  id: string;
+  user_id: string;
+  shelter_id: string;
+  name: string;
+  breed: string | null;
+  age_years: number;
+  sex: string;
+  energy_level: string;
+  cat_compatibility: string;
+  child_compatibility: string;
+  space_needs: string;
+  last_updated: string; // a timestamp, e.g. "2026-11-17T00:00:00+00:00"
+  created_at: string;
 };
 
-/**
- * Loads every dog. Throws DogLoadError if storage can't be read or holds damaged data.
- */
-export function loadDogs({ simulateFailure = false }: LoadOptions = {}): Dog[] {
-  if (simulateFailure) throw new DogLoadError("Simulated load failure (?fail=1).");
-  return parseDogs(readStored(DOGS_KEY));
-}
-
-/**
- * Turns the saved text into dogs. Nothing saved yet (a brand-new browser) means the sample dogs;
- * they're stored for real the first time staff save a dog. Doesn't write anything itself.
- */
-export function parseDogs(raw: string | null): Dog[] {
-  // For example, the browser blocks storage for this site.
-  if (raw === STORAGE_UNAVAILABLE) throw new DogLoadError();
-  if (raw === null) return [...SAMPLE_DOGS];
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new DogLoadError("Saved dog data is damaged.");
-  }
-  if (!Array.isArray(parsed)) throw new DogLoadError("Saved dog data is damaged.");
-  const dogs = parsed.map(withChildDefault);
-  if (!dogs.every(isDog)) throw new DogLoadError("Saved dog data is damaged.");
-  return dogs;
-}
-
-/** Finds one dog by id, or returns undefined if there's no such dog. */
-export function getDog(id: string, options?: LoadOptions): Dog | undefined {
-  return loadDogs(options).find((dog) => dog.id === id);
-}
-
-/**
- * Saves a new dog (no id) or replaces an existing one (same id).
- * Sets lastUpdated to today on every save (S1-AC3) and returns the saved dog.
- */
-export function saveDog(input: DogInput, today: Date = new Date()): Dog {
-  const dogs = loadDogs();
-  const dog: Dog = {
-    ...input,
-    id: input.id ?? crypto.randomUUID(),
-    lastUpdated: toISODate(today),
+/** Turns a database row into a Dog. Throws DogLoadError if a value isn't one the spec allows. */
+export function dogFromRow(row: DogRow): Dog {
+  const dog = {
+    id: row.id,
+    name: row.name,
+    breed: row.breed ?? "",
+    ageYears: row.age_years,
+    sex: row.sex,
+    energyLevel: row.energy_level,
+    catCompatibility: row.cat_compatibility,
+    childCompatibility: row.child_compatibility,
+    spaceNeeds: row.space_needs,
+    // The database stores the exact moment of the save. The app shows the day it was in the
+    // browser's own time zone, so a 5pm save in Spokane isn't shown as tomorrow (UTC).
+    lastUpdated: toISODate(new Date(row.last_updated)),
   };
-  const index = dogs.findIndex((d) => d.id === dog.id);
-  if (index === -1) dogs.push(dog);
-  else dogs[index] = dog;
-  writeDogs(dogs);
+  if (!isDog(dog)) throw new DogLoadError("A dog in the database has a value the app doesn't know.");
   return dog;
+}
+
+/**
+ * The columns staff can set, ready to send to Supabase. The database fills in id, created_at and
+ * last_updated itself (schema.sql's default and trigger), so S1-AC3's date is always the server's.
+ */
+export function dogToRow(input: DogInput) {
+  return {
+    name: input.name,
+    breed: input.breed.trim() === "" ? null : input.breed,
+    age_years: input.ageYears,
+    sex: input.sex,
+    energy_level: input.energyLevel,
+    cat_compatibility: input.catCompatibility,
+    child_compatibility: input.childCompatibility,
+    space_needs: input.spaceNeeds,
+  };
 }
 
 /** Formats a date as "YYYY-MM-DD" using the browser's local calendar day, not UTC. */
@@ -82,19 +84,6 @@ export function toISODate(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-function writeDogs(dogs: Dog[]) {
-  writeStored(DOGS_KEY, JSON.stringify(dogs));
-}
-
-/**
- * Dogs saved before the children question existed have no childCompatibility. Nobody has recorded
- * it yet, so it's Unknown (they stay in the list with a label, per S3).
- */
-function withChildDefault(value: unknown): unknown {
-  if (typeof value !== "object" || value === null || "childCompatibility" in value) return value;
-  return { ...value, childCompatibility: "Unknown" };
 }
 
 function isDog(value: unknown): value is Dog {
@@ -106,6 +95,7 @@ function isDog(value: unknown): value is Dog {
     typeof d.breed === "string" &&
     typeof d.ageYears === "number" &&
     typeof d.lastUpdated === "string" &&
+    !d.lastUpdated.includes("NaN") &&
     (SEXES as readonly unknown[]).includes(d.sex) &&
     (ENERGY_LEVELS as readonly unknown[]).includes(d.energyLevel) &&
     (CAT_COMPATIBILITY as readonly unknown[]).includes(d.catCompatibility) &&

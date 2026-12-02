@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { DOGS_KEY } from "@/lib/dogStore";
 import { HOME_KEY, loadAnswers, saveAnswers } from "@/lib/homeStore";
 import type { HomeAnswers } from "@/lib/types";
+import { backend } from "@/test/fakeBackend";
 import { setSearch } from "@/test/navigation";
 import { DogListScreen } from "./DogListScreen";
 
@@ -35,15 +35,15 @@ describe("S3: main dog list, loading states", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("shows the error state when saved data is damaged", async () => {
-    localStorage.setItem(DOGS_KEY, "{damaged");
+  it("shows the error state when the database can't be reached", async () => {
+    backend.failLoad = true;
     render(<DogListScreen />);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 
   // AC13
   it("shows 'No dogs need a foster right now' when the shelter has no dogs", async () => {
-    localStorage.setItem(DOGS_KEY, "[]");
+    backend.dogs = [];
     render(<DogListScreen />);
     expect(await screen.findByText("No dogs need a foster right now. Check back soon.")).toBeInTheDocument();
     expect(screen.queryByText(/No dogs match your home/)).not.toBeInTheDocument();
@@ -154,10 +154,10 @@ describe("S3: filtered list", () => {
 
   // AC5
   it("shows the no-matches message, not an empty list, when nothing fits", async () => {
-    localStorage.setItem(DOGS_KEY, JSON.stringify([
+    backend.dogs = [
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
         catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
-    ]));
+    ];
     saveAnswers(catsFlatMedium);
     render(<DogListScreen />);
     expect(await screen.findByText("No dogs match your home right now. Try changing your answers."))
@@ -185,10 +185,10 @@ describe("S3: why dogs are hidden", () => {
 
   it("is shown, already open, with the no-matches message", async () => {
     saveAnswers({ hasCats: "Skipped", hasChildren: "Skipped", livesInApartment: "Skipped", maxExercise: "Low" });
-    localStorage.setItem(DOGS_KEY, JSON.stringify([
+    backend.dogs = [
       { id: "r", name: "Rocket", breed: "Husky", ageYears: 4, sex: "Male", energyLevel: "High",
         catCompatibility: "Not good with cats", childCompatibility: "Unknown", spaceNeeds: "Needs a house or yard", lastUpdated: "2026-11-04" },
-    ]));
+    ];
     render(<DogListScreen />);
     const summary = await screen.findByText("Why 1 dog is hidden");
     expect(summary.closest("details")).toHaveAttribute("open");
@@ -268,8 +268,9 @@ describe("S3: Clear and Undo", () => {
 
   it("hides the Undo message after a few seconds", async () => {
     saveAnswers(catsFlatMedium);
-    vi.useFakeTimers();
     render(<DogListScreen />);
+    await screen.findByRole("button", { name: "Clear" }); // dogs load before the clock is faked
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(screen.getByText("Answers cleared.")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(4900));

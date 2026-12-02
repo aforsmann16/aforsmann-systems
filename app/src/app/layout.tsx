@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StaffToggle } from "@/components/StaffToggle";
+import { AccountBar } from "@/components/AccountBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full font-sans">
         <div className="mx-auto flex min-h-screen max-w-[400px] flex-col bg-white shadow-sm sm:my-5 sm:min-h-0 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-line">
           {children}
-          <StaffToggle />
+          <AccountBar />
         </div>
       </body>
     </html>

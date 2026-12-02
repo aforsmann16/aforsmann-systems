@@ -2,7 +2,12 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, vi } from "vitest";
+import { resetBackend } from "./fakeBackend";
 import { nav, resetNav } from "./navigation";
+
+// Replace Supabase (the database and sign-in) with the in-memory fake in ./fakeBackend.ts.
+vi.mock("@/lib/db", () => import("./fakeBackend"));
+vi.mock("@/lib/auth", () => import("./fakeBackend"));
 
 // Replace Next.js navigation with the fakes in ./navigation.ts.
 vi.mock("next/navigation", () => ({
@@ -21,6 +26,7 @@ vi.mock("next/link", () => ({
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  resetBackend();
   resetNav();
   vi.useRealTimers();
 });

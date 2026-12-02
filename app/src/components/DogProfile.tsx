@@ -2,33 +2,29 @@
 // S2: a dog's profile. Shows the four fit details, each with its own label (AC1), never blank
 // when Unknown (AC2), and the Last updated date (AC3).
 import Link from "next/link";
-import { use, useState } from "react";
+import { use } from "react";
 import { browser } from "react-dom";
-import { DOGS_KEY, parseDogs } from "@/lib/dogStore";
 import { describeDetail, formatAgeLong, formatDate } from "@/lib/labels";
-import { useStaffMode } from "@/lib/staffMode";
-import { useStoredText } from "@/lib/storage";
+import { useProfile } from "@/lib/profile";
 import type { Dog } from "@/lib/types";
+import { useDogs } from "@/lib/useDogs";
 import { LoadError } from "./LoadError";
-
-type State = { status: "error" } | { status: "notFound" } | { status: "found"; dog: Dog };
-
-function findDog(raw: string | null, id: string): State {
-  try {
-    const dog = parseDogs(raw).find((d) => d.id === id);
-    return dog ? { status: "found", dog } : { status: "notFound" };
-  } catch {
-    return { status: "error" };
-  }
-}
+import { SignInPrompt } from "./SignInPrompt";
 
 export function DogProfile({ id }: { id: string }) {
-  // Dogs live in this browser's localStorage, so this screen renders only in the browser.
-  use(browser("Dogs are saved in this browser's localStorage."));
-  // Always the latest saved dog, e.g. right after staff edit it (S1-AC3 date shows at once).
-  const state = findDog(useStoredText(DOGS_KEY), id);
-  const [, setAttempt] = useState(0); // Try again re-reads storage
-  const staff = useStaffMode(); // S1-AC4: edit control only for staff
+  // The sign-in session lives in this browser, so this screen renders only in the browser.
+  use(browser("The sign-in session is saved in this browser."));
+  // Reloads after staff edit a dog, so the new Last updated date shows at once (S1-AC3).
+  const { load, retry, signedOut } = useDogs();
+  const staff = useProfile().profile?.role === "staff"; // S1-AC4: edit control only for staff
+  const dog = load.status === "loaded" ? load.dogs.find((d) => d.id === id) : undefined;
+
+  let body: React.ReactNode;
+  if (signedOut) body = <SignInPrompt />;
+  else if (load.status === "loading") body = <p className="text-muted">Loading…</p>;
+  else if (load.status === "error") body = <LoadError onRetry={retry} />;
+  else if (!dog) body = <p>We couldn&apos;t find that dog. It may have been removed.</p>;
+  else body = <ProfileDetails dog={dog} />;
 
   return (
     <>
@@ -36,7 +32,7 @@ export function DogProfile({ id }: { id: string }) {
         <Link href="/" className="text-sm font-semibold opacity-90">
           ← All dogs
         </Link>
-        {staff && state.status === "found" && (
+        {staff && dog && (
           <Link
             href={`/staff/dogs/${id}/edit`}
             className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-accent"
@@ -45,11 +41,7 @@ export function DogProfile({ id }: { id: string }) {
           </Link>
         )}
       </header>
-      <main className="flex-1 px-4 py-5">
-        {state.status === "error" && <LoadError onRetry={() => setAttempt((n) => n + 1)} />}
-        {state.status === "notFound" && <p>We couldn&apos;t find that dog. It may have been removed.</p>}
-        {state.status === "found" && <ProfileDetails dog={state.dog} />}
-      </main>
+      <main className="flex-1 px-4 py-5">{body}</main>
     </>
   );
 }

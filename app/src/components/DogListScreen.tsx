@@ -5,41 +5,43 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { use, useCallback, useState } from "react";
 import { browser } from "react-dom";
-import { DOGS_KEY } from "@/lib/dogStore";
 import { clearAnswers, HOME_KEY, parseAnswers, saveAnswers } from "@/lib/homeStore";
-import { dogsLoadFrom, pickListState, type DogsLoad } from "@/lib/listState";
-import { useStaffMode } from "@/lib/staffMode";
+import { pickListState, type DogsLoad } from "@/lib/listState";
+import { useProfile } from "@/lib/profile";
 import { useStoredText } from "@/lib/storage";
 import type { HomeAnswers } from "@/lib/types";
+import { useDogs } from "@/lib/useDogs";
 import { DogRow } from "./DogRow";
 import { HiddenDogs } from "./HiddenDogs";
 import { HomeQuestions } from "./HomeQuestions";
 import { LoadError } from "./LoadError";
 import { MyHomeBar } from "./MyHomeBar";
+import { SignInPrompt } from "./SignInPrompt";
 import { UndoToast } from "./UndoToast";
 
 export function DogListScreen() {
-  // Dogs and answers live in this browser's localStorage, which the server can't see. This
-  // renders the screen only in the browser; the server sends the <Suspense> fallback instead.
-  use(browser("Dogs and home answers are saved in this browser's localStorage."));
+  // Home answers live in this browser's localStorage, and the sign-in session does too, so the
+  // server can't see them. This renders the screen only in the browser; the server sends the
+  // <Suspense> fallback instead.
+  use(browser("Home answers and the sign-in session are saved in this browser."));
 
-  // Always the latest saved dogs and answers, even after visiting another page (AC10).
-  const rawDogs = useStoredText(DOGS_KEY);
+  // Dogs come from Supabase (only the ones RLS lets this user see). Answers are still in the
+  // browser, always the latest saved, even after visiting another page (AC10).
+  const dogs = useDogs();
   const answers = parseAnswers(useStoredText(HOME_KEY));
-  const staff = useStaffMode(); // S1-AC4: add controls only for staff
+  const staff = useProfile().profile?.role === "staff"; // S1-AC4: add controls only for staff
 
   // ?fail=1 makes the first load fail on purpose, to show the error state (S3-AC12).
   const [failOnPurpose, setFailOnPurpose] = useState(useSearchParams().get("fail") === "1");
-  // Bumped by Try again so the screen re-reads storage.
-  const [, setAttempt] = useState(0);
 
-  const load: DogsLoad = failOnPurpose ? { status: "error" } : dogsLoadFrom(rawDogs);
+  const load: DogsLoad = failOnPurpose ? { status: "error" } : dogs.load;
   // After Clear: show every dog (not the questions) and offer Undo for a few seconds.
   const [justCleared, setJustCleared] = useState(false);
   const [undoable, setUndoable] = useState<HomeAnswers | null>(null);
   const hideUndo = useCallback(() => setUndoable(null), []);
 
-  const state = pickListState(load, answers, { justCleared });
+  // Nobody signed in: no state to pick, the screen shows the sign-in prompt instead.
+  const state = dogs.signedOut ? null : pickListState(load, answers, { justCleared });
 
   // S3-AC6: clearing forgets the answers and shows every dog again.
   function clear() {
@@ -57,7 +59,7 @@ export function DogListScreen() {
 
   function retry() {
     setFailOnPurpose(false);
-    setAttempt((n) => n + 1);
+    dogs.retry();
   }
 
   return (
@@ -77,10 +79,12 @@ export function DogListScreen() {
         )}
       </header>
       <main className="flex-1">
-        {state.kind === "error" && <LoadError onRetry={retry} />}
-        {state.kind === "noDogs" && <NoDogs />}
-        {state.kind === "questions" && <HomeQuestions initial={null} onDone={saveAnswers} />}
-        {(state.kind === "list" || state.kind === "noMatches") && (
+        {dogs.signedOut && <SignInPrompt />}
+        {state?.kind === "loading" && <p className="p-4 text-muted">Loading dogs…</p>}
+        {state?.kind === "error" && <LoadError onRetry={retry} />}
+        {state?.kind === "noDogs" && <NoDogs />}
+        {state?.kind === "questions" && <HomeQuestions initial={null} onDone={saveAnswers} />}
+        {(state?.kind === "list" || state?.kind === "noMatches") && (
           <>
             <MyHomeBar answers={answers} onClear={clear} />
             {state.kind === "list" ? (
