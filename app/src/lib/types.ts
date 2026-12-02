@@ -35,7 +35,7 @@ export const MAX_EXERCISE = ["Low", "Medium", "High", "Skipped"] as const;
 export type YesNoSkipped = (typeof YES_NO_SKIPPED)[number];
 export type MaxExercise = (typeof MAX_EXERCISE)[number];
 
-/** A foster's answers about their home (S3). One set per browser, saved in localStorage. */
+/** A foster's answers about their home (S3). One set per user, saved in Supabase (home_answers). */
 export type HomeAnswers = {
   hasCats: YesNoSkipped;
   hasChildren: YesNoSkipped;

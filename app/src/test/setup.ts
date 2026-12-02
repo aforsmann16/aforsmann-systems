@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { resetHomeAnswers } from "@/lib/homeStore";
 import { resetBackend } from "./fakeBackend";
 import { nav, resetNav } from "./navigation";
@@ -23,10 +23,17 @@ vi.mock("next/link", () => ({
     createElement("a", { href, ...rest }, children),
 }));
 
+// Component tests never reach the internet. A screen that calls our own API routes (like the dog
+// photo) gets "no network" unless a test sets up its own fake fetch.
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("No network in tests"))));
+});
+
 // Every test starts like a brand-new browser: nothing saved, nothing on screen.
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
-  localStorage.clear();
+  globalThis.localStorage?.clear(); // not there in server (Node) tests, like the API route's
   resetBackend();
   resetHomeAnswers();
   resetNav();

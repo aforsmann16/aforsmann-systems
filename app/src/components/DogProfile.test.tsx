@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { backend } from "@/test/fakeBackend";
 import { DogProfile } from "./DogProfile";
 
@@ -51,6 +51,27 @@ describe("S2: dog profile", () => {
     backend.failLoad = false; // the problem goes away
     await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "Daisy" })).toBeInTheDocument();
+  });
+
+  // Lab 6, Part E: a breed photo from our own /api/dog-photo route.
+  it("shows a photo of the dog's breed from our photo route", async () => {
+    const fetch = vi.fn(() =>
+      Promise.resolve(Response.json({ imageUrl: "https://images.dog.ceo/breeds/beagle/1.jpg", exactBreed: true })),
+    );
+    vi.stubGlobal("fetch", fetch);
+    render(<DogProfile id="biscuit" />);
+    expect(await screen.findByRole("img", { name: /Beagle mix/ })).toHaveAttribute(
+      "src", "https://images.dog.ceo/breeds/beagle/1.jpg",
+    );
+    expect(fetch).toHaveBeenCalledWith("/api/dog-photo?breed=Beagle+mix");
+  });
+
+  it("keeps the profile and explains when the photo service is slow", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json({ error: "slow" }, { status: 504 }))));
+    render(<DogProfile id="biscuit" />);
+    expect(await screen.findByText(/took too long to answer/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Biscuit" })).toBeInTheDocument();
+    expect(await factValue("Energy level")).toBe("Medium");
   });
 
   it("links back to the dog list", async () => {

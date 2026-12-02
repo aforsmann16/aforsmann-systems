@@ -8,6 +8,7 @@ import { describeDetail, formatAgeLong, formatDate } from "@/lib/labels";
 import { useProfile } from "@/lib/profile";
 import type { Dog } from "@/lib/types";
 import { useDogs } from "@/lib/useDogs";
+import { DogPhoto } from "./DogPhoto";
 import { LoadError } from "./LoadError";
 import { SignInPrompt } from "./SignInPrompt";
 
@@ -55,12 +56,7 @@ function ProfileDetails({ dog }: { dog: Dog }) {
   ];
   return (
     <article>
-      <div
-        aria-hidden
-        className="mb-4 flex h-44 items-center justify-center rounded-xl bg-[repeating-linear-gradient(45deg,#eef2f6,#eef2f6_12px,#e4eaf0_12px,#e4eaf0_24px)] text-4xl font-bold text-muted"
-      >
-        {dog.name[0]}
-      </div>
+      <DogPhoto name={dog.name} breed={dog.breed} />
       <h1 className="text-2xl font-bold">{dog.name}</h1>
       <p className="text-muted">
         {[dog.breed, formatAgeLong(dog.ageYears), dog.sex].filter(Boolean).join(" · ")}
