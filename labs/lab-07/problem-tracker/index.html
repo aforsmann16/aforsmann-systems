@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Problem Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202a35;
+      background: #f3f6f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 20px;
+    }
+
+    main {
+      width: min(100%, 680px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 8px 0 28px;
+      color: #617080;
+    }
+
+    form, .problem-card, .empty-state {
+      border: 1px solid #e0e6eb;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgb(34 51 68 / 5%);
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #cbd5de;
+      border-radius: 7px;
+      padding: 10px 12px;
+      color: inherit;
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus, button:focus-visible {
+      outline: 3px solid #b9d8fa;
+      outline-offset: 2px;
+      border-color: #3478c8;
+    }
+
+    button {
+      justify-self: start;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 16px;
+      color: #fff;
+      background: #2468ad;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #19558f;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 34px 0 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    #problem-count {
+      color: #617080;
+      font-size: 0.9rem;
+    }
+
+    #message.ok {
+      color: #23703f;
+    }
+
+    .recovery {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 12px;
+      padding: 16px 18px;
+      border: 1px solid #f0d9a2;
+      border-radius: 12px;
+      background: #fdf3dc;
+      color: #5c4300;
+      font-size: 0.92rem;
+    }
+
+    .recovery[hidden] {
+      display: none;
+    }
+
+    .recovery p {
+      margin: 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .list-controls {
+      display: flex;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+
+    .list-controls .search {
+      flex: 1;
+    }
+
+    .list-controls .status-filter {
+      flex: 0 0 170px;
+    }
+
+    .status-select {
+      width: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 650;
+    }
+
+    .status-select.status-open {
+      color: #1d5a99;
+      background: #e6f0fb;
+      border-color: #b9d3f0;
+    }
+
+    .status-select.status-in-progress {
+      color: #8a5a00;
+      background: #fdf3dc;
+      border-color: #f0d9a2;
+    }
+
+    .status-select.status-solved {
+      color: #23703f;
+      background: #e3f4e9;
+      border-color: #b5dfc3;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    #problem-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .problem-card, .empty-state {
+      padding: 18px 20px;
+    }
+
+    .problem-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      overflow-wrap: anywhere;
+    }
+
+    .problem-card p {
+      margin: 9px 0 14px;
+      color: #455463;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .problem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      color: #617080;
+      font-size: 0.82rem;
+    }
+
+    .frequency {
+      color: #275b87;
+      font-weight: 650;
+    }
+
+    .empty-state {
+      color: #617080;
+      text-align: center;
+    }
+
+    #message {
+      min-height: 1.25em;
+      margin: 0;
+      color: #a02b2b;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 32px 16px;
+      }
+
+      form {
+        padding: 18px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .list-controls {
+        flex-direction: column;
+      }
+
+      .list-controls .status-filter {
+        flex-basis: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>My Problem Tracker</h1>
+      <p class="intro">Capture problems as you notice them, and keep track of how often they happen.</p>
+    </header>
+
+    <form id="problem-form">
+      <label for="title">Title
+        <input id="title" name="title" type="text" maxlength="120" required>
+      </label>
+
+      <label for="description">Description
+        <textarea id="description" name="description" maxlength="2000" required></textarea>
+      </label>
+
+      <div class="form-row">
+        <label for="frequency">Frequency
+          <select id="frequency" name="frequency" required>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="rarely">Rarely</option>
+          </select>
+        </label>
+
+        <label for="status">Status
+          <select id="status" name="status" required>
+            <option value="open">Open</option>
+            <option value="in-progress">In progress</option>
+            <option value="solved">Solved</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit">Add problem</button>
+      <p id="message" role="alert" aria-live="polite"></p>
+    </form>
+
+    <section aria-labelledby="problems-heading">
+      <div class="section-heading">
+        <h2 id="problems-heading">Your problems</h2>
+        <span id="problem-count"></span>
+      </div>
+      <div class="list-controls">
+        <label class="search" for="search">
+          <span class="visually-hidden">Search problems by title</span>
+          <input id="search" type="search" placeholder="Search by title…" autocomplete="off">
+        </label>
+        <label class="status-filter" for="status-filter">
+          <span class="visually-hidden">Filter problems by status</span>
+          <select id="status-filter">
+            <option value="all">All statuses</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In progress</option>
+            <option value="solved">Solved</option>
+          </select>
+        </label>
+      </div>
+      <div id="recovery" class="recovery" hidden>
+        <p>Your saved problems couldn't be read, so saving is paused to protect them. You can back up the saved data and start a fresh list. The backup is kept in this browser and downloaded as a file; nothing is deleted until the backup succeeds.</p>
+        <button type="button" id="backup-reset">Back up and start fresh</button>
+      </div>
+      <div id="problem-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "problem-tracker.problems";
+    const form = document.querySelector("#problem-form");
+    const problemList = document.querySelector("#problem-list");
+    const problemCount = document.querySelector("#problem-count");
+    const message = document.querySelector("#message");
+    const searchInput = document.querySelector("#search");
+    const statusFilter = document.querySelector("#status-filter");
+    const recovery = document.querySelector("#recovery");
+    const backupResetButton = document.querySelector("#backup-reset");
+
+    const STATUSES = {
+      "open": "Open",
+      "in-progress": "In progress",
+      "solved": "Solved"
+    };
+
+    function newId() {
+      if (window.crypto && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    // Older saved problems have no status or id. Fill them in memory only;
+    // storage is rewritten only when the user adds or changes a problem.
+    function normalizeProblem(problem, index) {
+      return {
+        ...problem,
+        id: problem && problem.id ? problem.id : `legacy-${index}-${problem && problem.createdAt}`,
+        status: problem && Object.hasOwn(STATUSES, problem.status) ? problem.status : "open"
+      };
+    }
+
+    function loadProblems() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === null) return [];
+
+      const problems = JSON.parse(saved);
+      if (!Array.isArray(problems)) {
+        throw new Error("Saved problem data has an unexpected format.");
+      }
+      return problems.map(normalizeProblem);
+    }
+
+    function saveProblems(updatedProblems) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProblems));
+    }
+
+    function downloadBackup(raw, timestamp) {
+      const blob = new Blob([raw], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `problem-tracker-backup-${timestamp.replace(/[:.]/g, "-")}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Copies unreadable saved data to a separate key (and a downloaded file),
+    // verifies the copy, and only then clears the main key so saving can resume.
+    function backUpAndReset() {
+      message.classList.remove("ok");
+      message.textContent = "";
+
+      let raw;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (error) {
+        message.textContent = `Could not read saved data, so nothing was changed: ${error.message}`;
+        return;
+      }
+
+      let backupKey = null;
+      if (raw !== null) {
+        const ok = confirm(
+          "Back up the unreadable saved data and start a fresh list?\n\n" +
+          "A copy is kept in this browser and downloaded as a file before anything is cleared."
+        );
+        if (!ok) return;
+
+        const timestamp = new Date().toISOString();
+        backupKey = `${STORAGE_KEY}.backup-${timestamp}`;
+        try {
+          localStorage.setItem(backupKey, raw);
+          if (localStorage.getItem(backupKey) !== raw) {
+            throw new Error("the backup copy didn't match the original");
+          }
+        } catch (error) {
+          message.textContent = `Could not back up saved data, so nothing was changed: ${error.message}`;
+          return;
+        }
+
+        downloadBackup(raw, timestamp);
+
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          message.textContent = `Backup saved as "${backupKey}", but the old data could not be cleared: ${error.message}`;
+          return;
+        }
+      }
+
+      problems = [];
+      recovery.hidden = true;
+      searchInput.disabled = false;
+      statusFilter.disabled = false;
+      renderProblems(problems);
+      message.classList.add("ok");
+      message.textContent = backupKey
+        ? `Old data backed up as "${backupKey}" and downloaded. You can add problems again.`
+        : "You can add problems again.";
+    }
+
+    function setProblemStatus(id, status) {
+      message.classList.remove("ok");
+      message.textContent = "";
+      if (problems === null) return;
+
+      const updatedProblems = problems.map((problem) =>
+        problem.id === id ? { ...problem, status } : problem
+      );
+      try {
+        saveProblems(updatedProblems);
+      } catch (error) {
+        message.textContent = `Could not save the status change: ${error.message}`;
+        renderProblems(problems);
+        return;
+      }
+
+      problems = updatedProblems;
+      renderProblems(problems);
+    }
+
+    function renderProblems(problems) {
+      problemList.replaceChildren();
+      const query = searchInput.value.trim().toLowerCase();
+      const statusValue = statusFilter.value;
+      const filtering = query !== "" || statusValue !== "all";
+      const visible = problems.filter((problem) =>
+        String(problem.title ?? "").toLowerCase().includes(query) &&
+        (statusValue === "all" || problem.status === statusValue)
+      );
+
+      const total = `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`;
+      problemCount.textContent = filtering ? `${visible.length} of ${total}` : total;
+
+      if (visible.length === 0) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "empty-state";
+        emptyState.textContent = problems.length === 0
+          ? "No problems yet. Add one above to get started."
+          : "No problems match your filters.";
+        problemList.append(emptyState);
+        return;
+      }
+
+      for (const problem of visible) {
+        const card = document.createElement("article");
+        card.className = "problem-card";
+
+        const title = document.createElement("h3");
+        title.textContent = problem.title;
+
+        const description = document.createElement("p");
+        description.textContent = problem.description;
+
+        const metadata = document.createElement("div");
+        metadata.className = "problem-meta";
+
+        const frequency = document.createElement("span");
+        frequency.className = "frequency";
+        frequency.textContent = `Frequency: ${problem.frequency}`;
+
+        const captured = document.createElement("time");
+        captured.dateTime = problem.createdAt;
+        captured.textContent = `Captured ${new Date(problem.createdAt).toLocaleString()}`;
+
+        const statusSelect = document.createElement("select");
+        statusSelect.className = `status-select status-${problem.status}`;
+        statusSelect.setAttribute("aria-label", "Status");
+        for (const [value, label] of Object.entries(STATUSES)) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          statusSelect.append(option);
+        }
+        statusSelect.value = problem.status;
+        statusSelect.addEventListener("change", () => {
+          setProblemStatus(problem.id, statusSelect.value);
+        });
+
+        metadata.append(statusSelect, frequency, captured);
+        card.append(title, description, metadata);
+        problemList.append(card);
+      }
+    }
+
+    let problems;
+    try {
+      problems = loadProblems();
+      renderProblems(problems);
+    } catch (error) {
+      message.textContent = `Could not load saved problems: ${error.message}`;
+      problemList.innerHTML = '<p class="empty-state">Saved problems could not be loaded.</p>';
+      problemCount.textContent = "";
+      searchInput.disabled = true;
+      statusFilter.disabled = true;
+      recovery.hidden = false;
+      problems = null;
+    }
+
+    backupResetButton.addEventListener("click", backUpAndReset);
+
+    searchInput.addEventListener("input", () => {
+      if (problems !== null) renderProblems(problems);
+    });
+
+    statusFilter.addEventListener("change", () => {
+      if (problems !== null) renderProblems(problems);
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      message.classList.remove("ok");
+      message.textContent = "";
+
+      if (problems === null) {
+        message.textContent = "Saving is paused because saved problems couldn't be read. Use \"Back up and start fresh\" below to continue.";
+        return;
+      }
+
+      const formData = new FormData(form);
+      const status = formData.get("status");
+      const problem = {
+        id: newId(),
+        title: formData.get("title").trim(),
+        description: formData.get("description").trim(),
+        frequency: formData.get("frequency"),
+        status: Object.hasOwn(STATUSES, status) ? status : "open",
+        createdAt: new Date().toISOString()
+      };
+
+      if (!problem.title || !problem.description) {
+        message.textContent = "Enter both a title and description.";
+        return;
+      }
+
+      const updatedProblems = [problem, ...problems];
+      try {
+        saveProblems(updatedProblems);
+      } catch (error) {
+        message.textContent = `Could not save the problem: ${error.message}`;
+        return;
+      }
+
+      problems = updatedProblems;
+      renderProblems(problems);
+      form.reset();
+      document.querySelector("#title").focus();
+    });
+  </script>
+</body>
+</html>
