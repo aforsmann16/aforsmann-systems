@@ -44,7 +44,7 @@ export function validateDog(draft: DogDraft): ValidationResult {
     oneOf(CAT_COMPATIBILITY, draft.catCompatibility) &&
     oneOf(CHILD_COMPATIBILITY, draft.childCompatibility) &&
     oneOf(SPACE_NEEDS, draft.spaceNeeds);
-  if (!fitOk) errors.push(FIT_FIELDS_MESSAGE);
+  // if (!fitOk) errors.push(FIT_FIELDS_MESSAGE);
 
   if (!name) errors.push("Enter the dog's name.");
   if (draft.ageYears.trim() === "" || !Number.isFinite(age) || age < 0) {
