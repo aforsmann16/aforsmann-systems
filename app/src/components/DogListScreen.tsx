@@ -71,6 +71,7 @@ export function DogListScreen() {
       <header className="flex items-start justify-between gap-3 bg-accent px-4 pb-3.5 pt-4 text-white">
         <div>
           <h1 className="text-lg font-bold">Dogs that fit your home</h1>
+          <p className="text-sm">Find a foster dog that fits your life.</p>
           <p className="text-sm opacity-85">Pine Hollow Animal Shelter</p>
         </div>
         {staff && (
