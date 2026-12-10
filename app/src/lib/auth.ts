@@ -41,6 +41,15 @@ export async function signIn(email: string, password: string): Promise<string | 
   return "We couldn't sign you in. Check your connection and try again.";
 }
 
+/**
+ * The signed-in user's access token, for calling our own API routes that need to know who's
+ * asking (like /api/cat-suggestion). Null if nobody is signed in.
+ */
+export async function getAccessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
 export async function signOut() {
   await supabase.auth.signOut();
 }

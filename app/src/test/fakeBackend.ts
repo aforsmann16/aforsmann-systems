@@ -65,6 +65,11 @@ export async function signOut() {
   signOutEveryone();
 }
 
+/** A pretend sign-in token, so tests can check it's sent to our API routes. */
+export async function getAccessToken(): Promise<string | null> {
+  return backend.user ? `fake-token-${backend.user.id}` : null;
+}
+
 // --- Fake src/lib/db.ts ---
 
 export async function fetchDogs(): Promise<Dog[]> {

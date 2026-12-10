@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { DogInput } from "@/lib/dogStore";
 import { CAT_COMPATIBILITY, CHILD_COMPATIBILITY, ENERGY_LEVELS, SEXES, SPACE_NEEDS } from "@/lib/types";
 import { validateDog, type DogDraft } from "@/lib/validateDog";
+import { CatSuggester } from "./CatSuggester";
 
 type Props = {
   initial: DogDraft;
@@ -53,6 +54,8 @@ export function DogForm({ initial, submitLabel, onSave, onCancel }: Props) {
             value={draft.energyLevel} onChange={set("energyLevel")} />
           <ChoiceGroup legend="Cat compatibility" name="catCompatibility" options={CAT_COMPATIBILITY}
             value={draft.catCompatibility} onChange={set("catCompatibility")} />
+          {/* Lab 8: the AI suggestion only pre-fills the field above; staff still pick and save. */}
+          <CatSuggester onSuggest={set("catCompatibility")} />
           <ChoiceGroup legend="Child compatibility" name="childCompatibility" options={CHILD_COMPATIBILITY}
             value={draft.childCompatibility} onChange={set("childCompatibility")} />
           <ChoiceGroup legend="Space needs" name="spaceNeeds" options={SPACE_NEEDS}
