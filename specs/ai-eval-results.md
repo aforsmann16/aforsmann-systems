@@ -14,3 +14,29 @@ Spec: [ai-feature.md](ai-feature.md). Prompt: `app/prompts/cat-compatibility.ts`
 All rows passed.
 
 **What I changed before this run, and what I noticed:** _(write this yourself)_
+
+## Run: 2026-12-10 6:56 PM
+
+- **Score:** 11/12 (92%)
+- **Risky misses** (said "Good with cats" when it wasn't): 0
+- **Model:** `openai/gpt-oss-20b`
+- **Prompt:** v2, commit `112f825`
+- **Tokens:** 5200 total (4556 in, 644 out)
+
+| id | expected | got | based on |
+|---|---|---|---|
+| 2 | Not good with cats | Unknown |  |
+
+**What I changed before this run, and what I noticed:** _(write this yourself)_
+
+## Run: 2026-12-10 6:57 PM
+
+- **Score:** 12/12 (100%)
+- **Risky misses** (said "Good with cats" when it wasn't): 0
+- **Model:** `openai/gpt-oss-20b`
+- **Prompt:** v2, commit `112f825`
+- **Tokens:** 5209 total (4556 in, 653 out)
+
+All rows passed.
+
+**What I changed before this run, and what I noticed:** _(write this yourself)_
