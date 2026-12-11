@@ -165,7 +165,11 @@ function appendResults(run: {
       ...failed.map((o) => `| ${o.id} | ${o.expected} | ${cell(o.got)} | ${o.basedOn ? `"${cell(o.basedOn)}"` : ""} |`),
     ]),
     "",
-    "**What I changed before this run, and what I noticed:** _(write this yourself)_",
+    "**What changed before this run:** _(fill in)_",
+    "",
+    "**What happened:** _(fill in)_",
+    "",
+    "**What I noticed:** _(optional, in your own words)_",
     "",
   ];
   appendFileSync(RESULTS_PATH, lines.join("\n"));

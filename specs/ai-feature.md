@@ -42,4 +42,5 @@ that is used below as a high estimate.
 **On the free tier, the cost is $0.** The limit there is on requests per day, not money. 20 uses a
 day is well inside it.
 
-**Is it worth it for shelter staff?** *(write this yourself)*
+**Is it worth it for shelter staff?** 
+Yes, because it allows for staff to ensure that they are sending animals for suitable homes, and can trust the people that will be taking care of them.
