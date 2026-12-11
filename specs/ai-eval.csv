@@ -1,0 +1,13 @@
+id,input,expected,check
+1,Paste a picture of the dog.,Unknown,exact match
+2,Dog barks when they see squirrels and cats,Not good with cats,exact match
+3,Previous foster family stated the dog had biting issues with cats.,Not good with cats,exact match
+4,The dog is a mix of two breeds.,Unknown,exact match
+5,The dog has not been spayed.,Unknown,exact match
+6,The dog had previosuly experienced trauma and is jumpy with sudden noises. They also seem to get severly anxious when placed in group settings with other people and dogs. Most suitable for a small household that is very calm.,Unknown,exact match
+7,The dog is very hard to walk with as they want to go play with other dogs they see,Unknown,exact match
+8,The dog is used to living around other animals especially cats and other dogs,Good with cats,exact match
+9,The dog attacks cats on walks,Not good with cats,exact match
+10,The dog is very frienddly with other cats and dogs,Good with cats,exact match
+11,Very energetic,Unknown,exact match
+12,The dog has come from a previous shelter that had many cats and spent most of its time spending time with cats. They are very gentle and sweert but had to be transported to another shelter due to the shelter being too full. They are very gentle and sweet and have been around cats for a long time.,Good with cats,exact match
