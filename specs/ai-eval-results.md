@@ -55,3 +55,15 @@ All rows passed.
 | 13 | Unknown | Not good with cats | "not good with cats" |
 
 **What I changed before this run, and what I noticed:** _(write this yourself)_
+
+## Run: 2026-12-10 7:13 PM
+
+- **Score:** 14/14 (100%)
+- **Risky misses** (said "Good with cats" when it wasn't): 0
+- **Model:** `openai/gpt-oss-20b`
+- **Prompt:** v4, commit `fc7c906`
+- **Tokens:** 7207 total (6506 in, 701 out)
+
+All rows passed.
+
+**What I changed before this run, and what I noticed:** _(write this yourself)_
