@@ -24,6 +24,22 @@ only staff paste the notes. Fosters do not get a new screen or a way to submit n
 
 ## Cost estimate
 
-*To be added in Part E, after the eval run, using real token counts and the model's current
-published price (per call and per month at 20 uses a day). Then: is it worth it for shelter
-staff?*
+**Tokens per call:** about 465 in and 50 out. This is the average from eval run 5 (prompt v4):
+14 calls used 6,506 input and 701 output tokens ([ai-eval-results.md](ai-eval-results.md)).
+Most of the input is the prompt, which is the same on every call. Notes near the 2,000-character
+limit add about 500 more input tokens.
+
+**Price:** Groq `openai/gpt-oss-20b`, paid (Developer) tier: $0.075 per million input tokens and
+$0.30 per million output tokens, as of December 2026. Groq's launch price was $0.10 / $0.50, so
+that is used below as a high estimate.
+
+| | Current price | High estimate (launch price) |
+|---|---|---|
+| Per call | $0.00005 (1/200 of a cent) | $0.00007 |
+| Per call, longest notes | $0.00009 | about $0.00012 |
+| Per month, 20 uses a day (600 calls) | **about $0.03** | about $0.04 |
+
+**On the free tier, the cost is $0.** The limit there is on requests per day, not money. 20 uses a
+day is well inside it.
+
+**Is it worth it for shelter staff?** *(write this yourself)*
