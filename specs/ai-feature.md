@@ -42,5 +42,11 @@ that is used below as a high estimate.
 **On the free tier, the cost is $0.** The limit there is on requests per day, not money. 20 uses a
 day is well inside it.
 
+**Spend limit:** No dollar limit is set. This app uses Groq's free tier, which never bills, so a
+mistake can't run up a bill: extra calls are just refused once the daily request limit is hit. The
+route also accepts calls only from signed-in staff, so strangers can't use up that limit. If the app
+moved to Groq's paid tier, a monthly spend limit would go in the Groq console under Settings →
+Billing → Limits, which blocks API access once the limit is reached.
+
 **Is it worth it for shelter staff?** 
 Yes, because it allows for staff to ensure that they are sending animals for suitable homes, and can trust the people that will be taking care of them.
