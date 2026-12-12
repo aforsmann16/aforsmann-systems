@@ -1,7 +1,24 @@
-# Foster Match data model (ERD), draft
+# Foster Match data model (ERD)
 
-**Status:** Draft for Lab 6. Not yet built in Supabase. `schema.sql` and `policies.sql` will
-follow once the open decisions at the bottom are settled.
+**Status:** Built in Supabase in Lab 6. [schema.sql](schema.sql) and [policies.sql](policies.sql)
+are the SQL that was run, and row level security (RLS) is on for all four tables. The diagram
+below matches `schema.sql`.
+
+**What was built for the open decisions at the bottom** (the list itself is unchanged):
+
+- **Problem 1:** `dogs` keeps both `shelter_id` and `user_id`. The policies still use `user_id`
+  (only the person who added a dog can see or change it), not "staff at the dog's shelter".
+- **Home answers:** in the database, in `home_answers` (since commit `4827bbe`).
+- **Age:** `age_years`.
+- **Per-detail sources (NFR-3):** not added.
+- **Other problems 3 and 4:** handled in `schema.sql` (the role/shelter check constraint, and
+  `on delete restrict`).
+
+**Known gap:** `policies.sql` follows the Lab 6 rule "each user sees only rows where `user_id` is
+their own id" on every table, including `dogs`. So a foster sees only dogs they added, which is
+none, instead of the shelter's dogs. The two-account drill in
+[labs/lab-06/rls-test.md](../labs/lab-06/rls-test.md) shows this rule at work. Fixing it means
+deciding Problem 1.
 
 **Sources:** the nouns and facts in [discovery/requirements.md](../discovery/requirements.md) and
 [specs/v1-spec.md](../specs/v1-spec.md), and the data types the app uses today in
