@@ -126,6 +126,8 @@ flowchart LR
   so saving is now a real network request you can see in DevTools. The app no longer uses
   `localStorage`. Home answers left the browser, which changes the v1 spec's privacy choice
   (NFR-1): RLS now keeps each foster's `home_answers` row private to them.
+- **Known gap:** the `dogs` policies only return dogs the signed-in user added, so in step 11 a
+  foster gets no dogs back. See "Known gap" in [erd.md](erd.md).
 - **Matching still runs in the browser** (`match.ts`, steps 13–14).
 - **Two server routes talk to outside services** so the browser never does. `/api/dog-photo`
   calls Dog CEO and sends back only the image URL. `/api/cat-suggestion` first checks that the
