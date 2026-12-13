@@ -14,7 +14,7 @@ changed and why when you revise it.*
 
 | What | Link |
 |---|---|
-| Live app | [aforsmann-systems-d11d.vercel.app](https://aforsmann-systems-d11d.vercel.app/) (v1, Foster Match) |
+| Live app | [aforsmann-systems-d11d.vercel.app](https://aforsmann-systems-d11d.vercel.app/) (Foster Match, Sprint 2: Supabase sign-in and AI cat suggestion) |
 | Requirements | [discovery/requirements.md](discovery/requirements.md) |
 | v1 spec | [specs/v1-spec.md](specs/v1-spec.md) |
 | Architecture diagram | [architecture/diagram.md](architecture/diagram.md) |
