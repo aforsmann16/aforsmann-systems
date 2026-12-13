@@ -86,24 +86,24 @@ report can't show them.
 
 **1. Did you hit the goal? Yes, partly, or no, and why.**
 
-yes, i hit my goal because i was able to accomplish my main goal of the app. While there were some problems that i ran into along the way, they actually made me realize that i needed some more parts in my website so it ran more efficiently
+Yes, I hit my goal because I was able to accomplish my main goal of the app. While there were some problems that I ran into along the way, they actually made me realize that I needed some more parts in my website so it ran more efficiently
 
 **2. About how many hours did you spend on this sprint, all in?**
 
-i spent around 2-3 hours on this sprint
+I spent around 2-3 hours on this sprint
 
 **3. If the plan changed, why?**
 
-my plan slightly changed in the way that my app operated. my original plan was just to have users come to the website and look at all the possible dog options that they could adopt, and they could find a good match that way. Now, my apps asks the users a series of questions, and especially focuses on specific details like how the dogs act with other animals. particularly cats. I believe this makes the app more useful for the users, and could provide animals with a family that meets their needs
+My plan slightly changed in the way that my app operated. My original plan was just to have users come to the website and look at all the possible dog options that they could foster, and they could find a good match that way. Now, my app asks the users a series of questions, and especially focuses on specific details like how the dogs act with other animals, particularly cats. I believe this makes the app more useful for the users, and could provide animals with a family that meets their needs
 
 **4. Actual difficulty, 1 to 5, and why it differed from what you predicted.**
 
-I would say it was about a 3. There were times where I didn't understand why certain prompts or buttons werent showing up in my app. I also struggled using DevTools at first, but once I understood how it operated, it helped me build my app
+I would say it was about a 3. There were times where I didn't understand why certain prompts or buttons weren't showing up in my app. I also struggled using DevTools at first, but once I understood how it operated, it helped me build my app
 
 **5. What will you change next sprint (or on your next project)?**
 
-What i would try in my nect project is using an existing set of data to build a particular app. the app that i built uses data from what the user inputs, and in the future id want to use an existing data set to see how the app building process would differ
+What I would try in my next project is using an existing set of data to build a particular app. The app that I built uses data from what the user inputs, and in the future I'd want to use an existing data set to see how the app building process would differ
 
 **6. If this system were going into production for your user, what would you do next, and why?**
 
-I would get in contact with several dog shelters to see if theyd be interested in using such an app. I would also see if there are any other crucial questions that the app should ask, that people should consider when fostering a dog. I beliebe this app would make the process for animal shelters alot easier in fiding dogs a home, that they know is well suited for the dog. It also is valuable for foster families so they can feel comfortable when choosing a dog to adopt, as they are more aware of the dogs behavior and needs
+I would get in contact with several dog shelters to see if they'd be interested in using such an app. I would also see if there are any other crucial questions that the app should ask, that people should consider when fostering a dog. I believe this app would make the process for animal shelters a lot easier in finding dogs a home, that they know is well suited for the dog. It also is valuable for foster families so they can feel comfortable when choosing a dog to foster, as they are more aware of the dog's behavior and needs
