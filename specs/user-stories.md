@@ -21,8 +21,19 @@ Acceptance criteria:
 - WHEN a staff member changes a dog's details THE SYSTEM SHALL record today's date as the
   "Last updated" date.
 - IF the user is not signed in as staff THE SYSTEM SHALL not show the add or edit controls.
-  **v1:** "signed in as staff" means a Staff mode switch, saved in the browser, is on. This is
-  for demos only and is not secure. Real staff sign-in comes in Lab 6.
+  "Signed in as staff" means signed in (S4) with an account whose profile has role `staff` and a
+  shelter. *(Sprint 2, Lab 6: replaces v1's Staff mode switch, which anyone could turn on.)*
+- IF a user who is not staff opens the add or edit screen THE SYSTEM SHALL show "Only shelter
+  staff can add or edit dogs. Sign in with a staff account to continue." and SHALL not show the
+  form. *(Sprint 2, Lab 6)*
+- IF a user who is not staff tries to save a dog anyway (for example, from DevTools) THE SYSTEM
+  SHALL refuse it in the database, using the row level security rules in
+  [policies.sql](../architecture/policies.sql). *(Sprint 2, Lab 6)*
+- WHEN saving a dog fails THE SYSTEM SHALL keep the form filled in and show "We couldn't save the
+  dog. Check your connection and try again. You can only edit dogs you added." *(Sprint 2, Lab 6)*
+- WHEN a staff member pastes notes and taps "Suggest from notes" THE SYSTEM SHALL suggest a cat
+  compatibility value for the staff member to keep or change. The full rules are in
+  [ai-feature.md](ai-feature.md). *(Sprint 2, Lab 8)*
 
 ---
 
@@ -38,6 +49,13 @@ Acceptance criteria:
 - IF a detail is Unknown THE SYSTEM SHALL show "Unknown, ask the shelter" for that detail
   and SHALL not leave it blank.
 - WHEN a foster opens a dog's profile THE SYSTEM SHALL show the "Last updated" date.
+- WHEN a foster opens a dog's profile THE SYSTEM SHALL show a photo of the dog's breed from Dog
+  CEO, captioned "A photo of the breed, not [name]. Source: Dog CEO." IF Dog CEO has no photo of
+  that breed THE SYSTEM SHALL show another dog, captioned "No photos of this breed, so here's
+  another dog. Source: Dog CEO." *(Sprint 2, Lab 6 Part E)*
+- IF the photo service is down, too slow (over 5 seconds), or sends something unexpected THE
+  SYSTEM SHALL show a message saying which one, followed by "The rest of the profile still
+  works.", and SHALL still show every other detail. *(Sprint 2, Lab 6 Part E)*
 
 ---
 
@@ -68,7 +86,10 @@ Acceptance criteria:
 - WHEN a foster has no saved answers THE SYSTEM SHALL show the four questions first, one at a
   time, each with a short reason for asking.
 - WHEN a foster has answered THE SYSTEM SHALL remember the answers on their next visit and show
-  them in a "My home" bar above the list.
+  them in a "My home" bar above the list. The answers are saved to the foster's account, so they
+  follow them to any device where they sign in. *(Sprint 2, Lab 6: v1 saved them in the browser.)*
+- WHEN saving the answers fails THE SYSTEM SHALL put the previous answers back and show "We
+  couldn't save your answers. Check your connection and try again." *(Sprint 2, Lab 6)*
 - WHEN dogs are hidden by the foster's answers THE SYSTEM SHALL list each hidden dog with the
   answer or answers that hid it.
 - WHEN the dog list fails to load THE SYSTEM SHALL show an error message and a Try again button.
@@ -82,6 +103,31 @@ Sources: [design/flow.md](../design/flow.md), [design/decision.md](../design/dec
 
 ---
 
+### S4 (supports FR-5 and NFR-1): Sign in *(Sprint 2, Lab 6)*
+
+As a **foster parent or shelter staff member**, I want **to sign in to my own account** so that
+**my home answers stay private to me, and only staff can change the dogs**.
+
+Acceptance criteria:
+- IF nobody is signed in THE SYSTEM SHALL show "Sign in to see the dogs." with a Sign in button
+  instead of the dog list.
+- WHEN a user enters a matching email and password THE SYSTEM SHALL sign them in and show
+  "You're signed in".
+- IF the email or password is blank THE SYSTEM SHALL show "Enter your email and password." and
+  SHALL not try to sign in.
+- IF the email and password don't match an account THE SYSTEM SHALL show "That email and password
+  don't match. Check them and try again."
+- IF sign-in fails for any other reason THE SYSTEM SHALL show "We couldn't sign you in. Check your
+  connection and try again."
+- WHEN a user is signed in THE SYSTEM SHALL show who is signed in, with a Sign out button, at the
+  bottom of every page.
+- WHEN a user reads or saves home answers THE SYSTEM SHALL only let them see and change their own
+  (row level security in [policies.sql](../architecture/policies.sql)).
+
+There is no sign-up screen yet: accounts are created in the Supabase dashboard.
+
+---
+
 ## Decisions for the student to confirm
 
 - **Unknown cat compatibility (S3):** these dogs are kept in the list with a label, not hidden.
@@ -92,4 +138,12 @@ Sources: [design/flow.md](../design/flow.md), [design/decision.md](../design/dec
   assumption:** neither interview mentions children, so it should be checked in the next round of
   interviews or testing. Unknown dogs are kept with a label (same as cats), and the question comes
   right after the cats question.
-- **Who counts as staff (S1):** how a staff account is set up is left for the build stage.
+- **Who counts as staff (S1):** a user whose `profiles` row has role `staff` and a shelter. Both
+  the account and the role are set up in Supabase, not in the app. *(Updated in Sprint 2.)*
+- **Home answers moved to the database (S3, NFR-1):** v1 kept them in the browser so they never
+  left the device. Since Lab 6 they're in Supabase, so fosters must sign in. NFR-1 asks that home
+  details not be shown publicly. Row level security still meets that, because each foster can
+  only read their own answers. *(Sprint 2)*
+- **Known gap: fosters can't see shelter dogs (S2, S3).** The `dogs` policies only return dogs
+  the signed-in user added, so a foster's list is empty. This is recorded under "Known gap" in
+  [architecture/erd.md](../architecture/erd.md) and left for later. *(Sprint 2)*
