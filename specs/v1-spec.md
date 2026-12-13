@@ -62,6 +62,10 @@ file is the source of truth.
 For v1, all data lives in the browser (`localStorage`, a small store each browser keeps for a
 website). A real database comes in Lab 6.
 
+> **Sprint 2 update:** since Lab 6, dogs and home answers are stored in Supabase, and everyone
+> signs in. See S3 and S4 in [user-stories.md](user-stories.md) and
+> [architecture/diagram.md](../architecture/diagram.md). This section describes v1 as built.
+
 **Dog**, one per shelter dog:
 
 | Field | Type | Allowed values | Story |
@@ -105,7 +109,9 @@ so every S3 rule can be seen working.
 - **Two different empty states.** "No dogs match your home" means change your answers. "No dogs
   need a foster right now" means changing answers won't help.
 - **Home answers are saved in the browser for v1.** No sign-in is needed for fosters, and the
-  answers never leave their device, which meets NFR-1 (privacy).
+  answers never leave their device, which meets NFR-1 (privacy). *(Changed in Sprint 2: answers
+  are now saved to the foster's account. See the Decisions section of
+  [user-stories.md](user-stories.md).)*
 
 ## Considered and rejected
 
