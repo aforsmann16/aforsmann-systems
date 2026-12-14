@@ -2,13 +2,18 @@
 
 ## Context
 
-*Fill this in during Lab 3 and keep it current. Sprint reviews are read against it. Note what
-changed and why when you revise it.*
-
-- **My user:** who the system is for (a role and an organization, no personal names)
-- **Their problem:** what goes wrong today, in one or two sentences
-- **The system:** what it does for them, in one sentence
-- **Working alone or in a pair:** (if a pair, your partner's name)
+- **My user:** My user is people who are looking to foster animals. They can input important
+  details pertaining to taking care of dogs and what they are able to do for the dog. The second
+  user is the shelter employees. They can go into the website and add new dogs to the system,
+  that are ready to be fostered.
+- **Their problem:** Before Foster Match, people can't see details about the dog they are
+  fostering. While they may be told some minor details about the dog, they don't know the full
+  extent of what kind of care the dog needs. This is important because dogs can be properly placed
+  with families who can fulfill their needs, and people are more inclined to foster dogs because
+  they have a better idea of how the dog acts.
+- **The system:** Foster Match gives the customer a list of dogs that match the inputs they gave
+  the app, that would be best suited for them.
+- **Working alone or in a pair:** I worked alone.
 
 ## Where the work lives
 
